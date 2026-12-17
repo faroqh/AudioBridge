@@ -263,6 +263,28 @@ public sealed class BridgeService : IDisposable
     public void SetRestoreOutputDevice(bool enabled) => _engine.RestoreOutputDevice = enabled;
 
     /// <summary>Applies theme-relevant settings; no-op here, kept for symmetry.</summary>
+    /// <summary>True when the Windows Bluetooth radio is on.</summary>
+    public bool IsRadioOn => _adapter.IsOn;
+
+    /// <summary>
+    /// Toggles the system Bluetooth radio (Windows.Devices.Radios) - the behavior
+    /// requested for the main-window Bluetooth button. Turning the radio off
+    /// disconnects everything Bluetooth; the reconnect controller defers attempts
+    /// while the radio is off and retries when it returns.
+    /// </summary>
+    public async Task<bool> ToggleRadioAsync()
+    {
+        var targetOn = !_adapter.IsOn;
+        var ok = await _adapter.SetRadioAsync(targetOn);
+        _log.Info(ok
+            ? $"Bluetooth radio toggled to {(targetOn ? "On" : "Off")}."
+            : "Windows refused the Bluetooth radio toggle.");
+        if (!ok)
+            SetStatus("Windows refused to change the Bluetooth radio. Open Bluetooth settings and toggle it there.");
+        StatusChanged?.Invoke();
+        return ok;
+    }
+
     public void OpenBluetoothSettings()
     {
         try

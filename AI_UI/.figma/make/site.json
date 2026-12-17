@@ -1,0 +1,10 @@
+{
+  "description": "Connects paired phones to Windows as Bluetooth audio sources, with controls for device connections, stream volume, and audio output routing.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

@@ -46,6 +46,7 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
     private readonly ILogger _log;
     private readonly DispatcherTimer _pollTimer;
     private readonly RelayCommand _toggleBluetoothCommand;
+    private readonly RelayCommand _toggleRadioCommand;
     private readonly RelayCommand _disconnectDeviceCommand;
     private readonly RelayCommand _forgetCommand;
     private bool _refreshing;
@@ -73,6 +74,13 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
 
     private string _deviceToolTip = "Select a phone to connect";
     public string DeviceToolTip { get => _deviceToolTip; private set => Set(ref _deviceToolTip, value); }
+
+    /// <summary>True when the Windows Bluetooth radio is on (drives the BT button state).</summary>
+    private bool _isRadioOn;
+    public bool IsRadioOn { get => _isRadioOn; private set => Set(ref _isRadioOn, value); }
+
+    private string _bluetoothRadioToolTip = "Turn Bluetooth on";
+    public string BluetoothRadioToolTip { get => _bluetoothRadioToolTip; private set => Set(ref _bluetoothRadioToolTip, value); }
 
     /// <summary>Compact status line: only shown for important messages (errors, fallbacks, retries).</summary>
     private string _compactStatus = string.Empty;
@@ -184,6 +192,10 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
     // ------------------------------------------------------------------ commands
 
     public ICommand ToggleBluetoothCommand => _toggleBluetoothCommand;
+
+    /// <summary>Toggles the SYSTEM Bluetooth radio (Windows.Devices.Radios) — the
+    /// behavior requested for the main-window Bluetooth button (2026-12-18).</summary>
+    public ICommand ToggleRadioCommand => _toggleRadioCommand;
     public ICommand DisconnectDeviceCommand => _disconnectDeviceCommand;
     public ICommand OpenBluetoothCommand { get; }
     public ICommand ForgetCommand => _forgetCommand;
@@ -196,6 +208,12 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
         _log = log;
 
         _toggleBluetoothCommand = new RelayCommand(_ => _service.SetEnabled(!_service.IsEnabled));
+
+        _toggleRadioCommand = new RelayCommand(async _ =>
+        {
+            await _service.ToggleRadioAsync();
+            RaiseCommandStates();
+        });
 
         _disconnectDeviceCommand = new RelayCommand(_ => _service.Disconnect(),
             _ => _service.IsPhoneConnected);
@@ -260,7 +278,11 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
             StatusMessage = s.StatusMessage ?? string.Empty;
             CompactStatus = IsImportantStatus(s.Phase, StatusMessage) ? StatusMessage : string.Empty;
             BluetoothToolTip = BuildBluetoothToolTip();
-            BluetoothIconKey = s.IsEnabled ? "ThemeAccent" : "ThemeTextPrimary";
+            IsRadioOn = s.IsRadioOn;
+            BluetoothRadioToolTip = s.IsRadioOn
+                ? "Turn Bluetooth off for this device"
+                : "Turn Bluetooth on for this device";
+            BluetoothIconKey = s.IsRadioOn ? "ThemeAccent" : "ThemeTextPrimary";
             DeviceToolTip = s.IsPhoneConnected
                 ? $"Connected — {s.ConnectedDeviceName ?? "phone"}"
                 : SelectedDevice is not null

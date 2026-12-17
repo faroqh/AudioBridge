@@ -27,6 +27,18 @@ internal static class Program
         Console.WriteLine($"OS           : {RuntimeInformation.OSDescription}");
         Console.WriteLine();
 
+        // Diagnostic mode: verify system Bluetooth radio control (Windows.Devices.Radios).
+        // Usage: AudioBridge.Probe --radio off|on
+        if (args.Length > 0 && args[0].Equals("--radio", StringComparison.OrdinalIgnoreCase))
+        {
+            var turnOn = args.Length > 1 && args[1].Equals("on", StringComparison.OrdinalIgnoreCase);
+            var ok = await ToggleRadioAsync(turnOn);
+            Console.WriteLine(ok
+                ? $"RESULT: radio successfully set to {(turnOn ? "On" : "Off")}."
+                : "RESULT: radio toggle FAILED (see messages above).");
+            return ok ? 0 : 6;
+        }
+
         // --- 1. Which paired devices support an audio playback connection (A2DP sink)? ---
         string selector = AudioPlaybackConnection.GetDeviceSelector();
         Console.WriteLine($"A2DP sink device selector: {selector}");
@@ -208,6 +220,42 @@ internal static class Program
         Console.WriteLine();
         Console.WriteLine("Probe finished.");
         return 0;
+    }
+
+    private static async Task<bool> ToggleRadioAsync(bool turnOn)
+    {
+        try
+        {
+            var radios = await Windows.Devices.Radios.Radio.GetRadiosAsync();
+            var radio = radios.FirstOrDefault(r => r.Kind == Windows.Devices.Radios.RadioKind.Bluetooth);
+            if (radio is null)
+            {
+                Console.WriteLine("No Bluetooth radio found.");
+                return false;
+            }
+
+            Console.WriteLine($"Bluetooth radio state: {radio.State}");
+
+            var access = await Windows.Devices.Radios.Radio.RequestAccessAsync();
+            Console.WriteLine($"RequestAccessAsync: {access}");
+            if (access != Windows.Devices.Radios.RadioAccessStatus.Allowed) return false;
+
+            var status = await radio.SetStateAsync(
+                turnOn ? Windows.Devices.Radios.RadioState.On : Windows.Devices.Radios.RadioState.Off);
+            Console.WriteLine($"SetStateAsync result: {status}");
+            if (status != Windows.Devices.Radios.RadioAccessStatus.Allowed) return false;
+
+            await Task.Delay(1500); // let the radio stack settle
+            Console.WriteLine($"State now: {radio.State}");
+            return radio.State == (turnOn
+                ? Windows.Devices.Radios.RadioState.On
+                : Windows.Devices.Radios.RadioState.Off);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Radio toggle exception: {ex.GetType().Name}: {ex.Message}");
+            return false;
+        }
     }
 
     private static void PrintEndpoints(OutputDeviceRegistry registry, string title)

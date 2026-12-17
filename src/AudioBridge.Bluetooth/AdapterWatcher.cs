@@ -49,6 +49,35 @@ public sealed class AdapterWatcher : IDisposable
         AdapterStateChanged?.Invoke(State);
     }
 
+    /// <summary>
+    /// Turns the system Bluetooth radio on or off via Windows.Devices.Radios.
+    /// Returns false when no radio is available or Windows refuses the change;
+    /// the StateChanged event keeps <see cref="State"/> in sync either way.
+    /// </summary>
+    public async Task<bool> SetRadioAsync(bool turnOn)
+    {
+        if (_radio is null) return false;
+        try
+        {
+            // Radio control requires user permission (Windows may prompt once per session).
+            var access = await Radio.RequestAccessAsync().AsTask().ConfigureAwait(false);
+            if (access != RadioAccessStatus.Allowed) return false;
+
+            var status = await _radio
+                .SetStateAsync(turnOn ? RadioState.On : RadioState.Off)
+                .AsTask().ConfigureAwait(false);
+            if (status != RadioAccessStatus.Allowed) return false;
+
+            State = turnOn ? RadioState.On : RadioState.Off;
+            AdapterStateChanged?.Invoke(State);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public void Dispose()
     {
         if (_radio is not null)
