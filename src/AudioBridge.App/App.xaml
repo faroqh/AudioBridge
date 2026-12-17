@@ -10,6 +10,7 @@
             <local:ThemeBrushConverter x:Key="ThemeBrush" />
             <local:BoolToVisibilityConverter x:Key="BoolToVisibility" />
             <local:StringToVisibilityConverter x:Key="StringToVisibility" />
+            <local:ThemeMatchConverter x:Key="ThemeMatch" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -82,6 +82,26 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
     private string _bluetoothRadioToolTip = "Turn Bluetooth on";
     public string BluetoothRadioToolTip { get => _bluetoothRadioToolTip; private set => Set(ref _bluetoothRadioToolTip, value); }
 
+    /// <summary>Status pill text: "Bridge connected" / "Ready to connect" / "Bridge disabled".</summary>
+    private string _statusPillText = "Ready to connect";
+    public string StatusPillText { get => _statusPillText; private set => Set(ref _statusPillText, value); }
+
+    /// <summary>Footer bridge state text.</summary>
+    private string _bridgeStateText = "Bridge disabled";
+    public string BridgeStateText { get => _bridgeStateText; private set => Set(ref _bridgeStateText, value); }
+
+    /// <summary>Helper line under the output selector in the settings view.</summary>
+    private string _outputHintText = "Follows the default playback device in Windows.";
+    public string OutputHintText { get => _outputHintText; private set => Set(ref _outputHintText, value); }
+
+    /// <summary>Path data for the current theme's icon (screen/sun/moon) in the header button.</summary>
+    public string ThemeIconData => ThemeName switch
+    {
+        "Light" => "M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19",
+        "Dark" => "M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14z",
+        _ => "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 21h8m-4-4v4",
+    };
+
     /// <summary>Compact status line: only shown for important messages (errors, fallbacks, retries).</summary>
     private string _compactStatus = string.Empty;
     public string CompactStatus { get => _compactStatus; private set => Set(ref _compactStatus, value); }
@@ -178,7 +198,21 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
     public string[] ThemeOptions { get; } = { "System", "Light", "Dark" };
 
     private string _themeName = "System";
-    public string ThemeName { get => _themeName; set { if (Set(ref _themeName, value) && !_refreshing) { var theme = Enum.TryParse<AppTheme>(value, out var parsed) ? parsed : AppTheme.System; _service.Store.Update(s => s.Theme = theme); ThemeManager.Apply(theme); } } }
+    public string ThemeName
+    {
+        get => _themeName;
+        set
+        {
+            if (!Set(ref _themeName, value)) return;
+            Raise(nameof(ThemeIconData));
+            if (!_refreshing)
+            {
+                var theme = Enum.TryParse<AppTheme>(value, out var parsed) ? parsed : AppTheme.System;
+                _service.Store.Update(s => s.Theme = theme);
+                ThemeManager.Apply(theme);
+            }
+        }
+    }
 
     private bool _notificationsEnabled = true;
     public bool NotificationsEnabled { get => _notificationsEnabled; set { if (Set(ref _notificationsEnabled, value) && !_refreshing) _service.Store.Update(s => s.NotificationsEnabled = value); } }
@@ -282,7 +316,14 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
             BluetoothRadioToolTip = s.IsRadioOn
                 ? "Turn Bluetooth off for this device"
                 : "Turn Bluetooth on for this device";
-            BluetoothIconKey = s.IsRadioOn ? "ThemeAccent" : "ThemeTextPrimary";
+            BluetoothIconKey = s.IsRadioOn ? "ThemeAccent" : "ThemeMuted";
+            StatusPillText = s.IsPhoneConnected
+                ? "Bridge connected"
+                : s.IsEnabled ? "Ready to connect" : "Bridge disabled";
+            BridgeStateText = s.IsEnabled ? "Bridge enabled" : "Bridge disabled";
+            OutputHintText = SelectedOutputItem is null || SelectedOutputItem.Id is null
+                ? "Follows the default playback device in Windows."
+                : "Routes phone audio to this playback device.";
             DeviceToolTip = s.IsPhoneConnected
                 ? $"Connected — {s.ConnectedDeviceName ?? "phone"}"
                 : SelectedDevice is not null

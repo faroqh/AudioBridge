@@ -36,7 +36,8 @@ internal static class ThemeManager
             Source = new Uri($"Themes/{name}.xaml", UriKind.Relative),
         });
 
-        ApplyAccent();
+        // NOTE: ApplyAccent() is intentionally NOT called — the AI_UI design uses a
+        // fixed brand accent (purple), not the Windows accent color.
     }
 
     /// <summary>Re-tints the ThemeAccent brush with the Windows accent color (best effort).</summary>

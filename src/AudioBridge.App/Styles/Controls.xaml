@@ -2,72 +2,170 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <!--
-    Liquid Glass design system (WPF approximation).
-    Layered translucent surfaces + thin borders + top highlight + soft shadow.
-    All colors come from the active theme dictionary (DynamicResource), so light/dark
-    switching updates every control live.
+    Component styles ported 1:1 from AI_UI (Figma Make design):
+      iconControl  -> IconControlButton (44px, rounded-xl, hover: tint bg + accent icon)
+      field        -> FieldButton (min-h-48, rounded-xl, border-line, hover: accent border)
+      PopupPanel   -> PopupPanel (rounded-xl, border, panel bg, 0 12px 28px shadow)
+      Option       -> OptionButton / PopupListItem (min-h-44, rounded-lg, hover tint)
+    Colors come from the active theme dictionary via DynamicResource.
   -->
 
-  <!-- ============ Glass icon button (square-ish, rounded, depth) ============ -->
-  <Style x:Key="GlassIconButton" TargetType="Button">
-    <Setter Property="Background" Value="{DynamicResource ThemeGlassSurface}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource ThemeGlassBorder}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}" />
+  <!-- ============ Icon button (44x44, rounded 12) ============ -->
+  <Style x:Key="IconControlButton" TargetType="Button">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeMuted}" />
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
     <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Chrome" CornerRadius="12" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ThemeTint}" />
+              <Setter Property="Foreground" Value="{DynamicResource ThemeAccent}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ThemeLine}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Cursor" Value="Arrow" />
+              <Setter Property="Foreground" Value="{DynamicResource ThemeMuted}" />
+              <Setter TargetName="Chrome" Property="Background" Value="Transparent" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Active icon button: tint background + accent icon (e.g. Bluetooth on, gear in settings) -->
+  <Style x:Key="IconControlButtonActive" TargetType="Button" BasedOn="{StaticResource IconControlButton}">
+    <Setter Property="Background" Value="{DynamicResource ThemeTint}" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeAccent}" />
+  </Style>
+
+  <!-- ============ Field button (device / output selectors) ============ -->
+  <Style x:Key="FieldButton" TargetType="Button">
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="Background" Value="{DynamicResource ThemePanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeInk}" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Chrome" CornerRadius="12" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource ThemeAccent}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.5" />
+              <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ============ Popup panel (rounded-xl, border, soft shadow) ============ -->
+  <Style x:Key="PopupPanel" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource ThemePanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="6" />
+    <Setter Property="Effect">
+      <Setter.Value>
+        <DropShadowEffect Color="#FF201440" BlurRadius="28" ShadowDepth="8"
+                          Direction="270" Opacity="0.30" />
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ============ Option row button (popup items) ============ -->
+  <Style x:Key="OptionButton" TargetType="Button">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeInk}" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
     <Setter Property="FocusVisualStyle" Value="{x:Null}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border CornerRadius="14" Background="{TemplateBinding Background}"
-                  BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}">
-            <Border.Effect>
-              <DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="2"
-                                Direction="270" Opacity="0.28" />
-            </Border.Effect>
-            <Grid>
-              <!-- Top-edge highlight: the glass "reflection" line -->
-              <Border CornerRadius="14,14,0,0" Height="1" VerticalAlignment="Top"
-                      Background="{DynamicResource ThemeGlassHighlight}" Opacity="0.5" />
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Grid>
+          <Border x:Name="Chrome" CornerRadius="8" Background="{TemplateBinding Background}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="Center" />
           </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ThemeTint}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
-    <Style.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="{DynamicResource ThemeGlassSurfaceHover}" />
-      </Trigger>
-      <Trigger Property="IsPressed" Value="True">
-        <Setter Property="Background" Value="{DynamicResource ThemeGlassSurfacePressed}" />
-      </Trigger>
-      <Trigger Property="IsEnabled" Value="False">
-        <Setter Property="Opacity" Value="0.4" />
-      </Trigger>
-    </Style.Triggers>
   </Style>
 
-  <!-- ============ Glass panel (dropdown lists, settings surface base) ============ -->
-  <Style x:Key="GlassPanel" TargetType="Border">
-    <Setter Property="Background" Value="{DynamicResource ThemeGlassSurfaceStrong}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource ThemeGlassBorder}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="14" />
-    <Setter Property="Effect">
+  <!-- ============ Popup list (device/output options) ============ -->
+  <Style x:Key="PopupListItem" TargetType="ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
       <Setter.Value>
-        <DropShadowEffect Color="#000000" BlurRadius="18" ShadowDepth="4"
-                          Direction="270" Opacity="0.35" />
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Chrome" CornerRadius="8" Background="Transparent" Padding="4,0">
+            <ContentPresenter VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ThemeTint}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
 
-  <!-- ============ Transparent repeat buttons for the slider track ============ -->
-  <Style x:Key="SliderTrackRepeat" TargetType="RepeatButton">
-    <Setter Property="OverridesDefaultStyle" Value="True" />
+  <Style x:Key="PopupList" TargetType="ListBox">
     <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="ItemContainerStyle" Value="{StaticResource PopupListItem}" />
+    <Setter Property="MaxHeight" Value="212" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+  </Style>
+
+  <!-- ============ Design slider (thin track, accent fill, accent thumb) ============ -->
+  <Style x:Key="SliderTrackRepeatTransparent" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
     <Setter Property="Focusable" Value="False" />
     <Setter Property="IsTabStop" Value="False" />
     <Setter Property="Template">
@@ -79,8 +177,7 @@
     </Setter>
   </Style>
 
-  <!-- Filled (accent) portion of the slider track -->
-  <Style x:Key="SliderFillRepeat" TargetType="RepeatButton">
+  <Style x:Key="SliderTrackRepeatAccent" TargetType="RepeatButton">
     <Setter Property="OverridesDefaultStyle" Value="True" />
     <Setter Property="Focusable" Value="False" />
     <Setter Property="IsTabStop" Value="False" />
@@ -88,13 +185,13 @@
       <Setter.Value>
         <ControlTemplate TargetType="RepeatButton">
           <Border Height="6" CornerRadius="3" VerticalAlignment="Center"
-                  Background="{DynamicResource ThemeAccent}" Opacity="0.9" />
+                  Background="{DynamicResource ThemeAccent}" />
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
 
-  <Style x:Key="GlassThumb" TargetType="Thumb">
+  <Style x:Key="DesignThumb" TargetType="Thumb">
     <Setter Property="Width" Value="18" />
     <Setter Property="Height" Value="18" />
     <Setter Property="Focusable" Value="True" />
@@ -102,44 +199,39 @@
       <Setter.Value>
         <ControlTemplate TargetType="Thumb">
           <Grid>
-            <Ellipse Fill="{DynamicResource ThemeTextPrimary}">
+            <Ellipse Fill="{DynamicResource ThemePanel}" />
+            <Ellipse Width="14" Height="14" Fill="{DynamicResource ThemeAccent}">
               <Ellipse.Effect>
-                <DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.4" />
+                <DropShadowEffect Color="#FF201440" BlurRadius="6" ShadowDepth="1" Opacity="0.35" />
               </Ellipse.Effect>
             </Ellipse>
-            <Ellipse Width="10" Height="10" Fill="{DynamicResource ThemeGlassSurfacePressed}" Opacity="0.35" />
           </Grid>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
 
-  <!-- ============ Glass slider (keyboard accessible: Track/Thumb kept) ============ -->
-  <Style x:Key="GlassSlider" TargetType="Slider">
+  <Style x:Key="DesignSlider" TargetType="Slider">
     <Setter Property="Minimum" Value="0" />
     <Setter Property="Maximum" Value="100" />
     <Setter Property="Focusable" Value="True" />
-    <Setter Property="Height" Value="30" />
+    <Setter Property="Height" Value="34" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Slider">
           <Grid VerticalAlignment="Center">
-            <!-- Unfilled track -->
             <Border Height="6" CornerRadius="3" VerticalAlignment="Center"
-                    Background="{DynamicResource ThemeGlassSurfacePressed}"
-                    BorderBrush="{DynamicResource ThemeGlassBorder}" BorderThickness="1" />
+                    Background="{DynamicResource ThemeLine}" />
             <Track x:Name="PART_Track">
               <Track.DecreaseRepeatButton>
-                <RepeatButton Command="Slider.DecreaseLarge"
-                              Style="{StaticResource SliderFillRepeat}" />
+                <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource SliderTrackRepeatAccent}" />
               </Track.DecreaseRepeatButton>
               <Track.IncreaseRepeatButton>
-                <RepeatButton Command="Slider.IncreaseLarge"
-                              Style="{StaticResource SliderTrackRepeat}" />
+                <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource SliderTrackRepeatTransparent}" />
               </Track.IncreaseRepeatButton>
               <Track.Thumb>
-                <Thumb Style="{StaticResource GlassThumb}" />
+                <Thumb Style="{StaticResource DesignThumb}" />
               </Track.Thumb>
             </Track>
           </Grid>
@@ -148,85 +240,18 @@
     </Setter>
   </Style>
 
-  <!-- ============ Glass list item (dropdown lists) ============ -->
-  <Style x:Key="GlassListItem" TargetType="ListBoxItem">
-    <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}" />
-    <Setter Property="Padding" Value="12,8" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="ListBoxItem">
-          <Border x:Name="Chrome" CornerRadius="9" Background="Transparent"
-                  Padding="{TemplateBinding Padding}">
-            <ContentPresenter />
-          </Border>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background"
-                      Value="{DynamicResource ThemeGlassSurfaceHover}" />
-            </Trigger>
-            <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="Chrome" Property="Background"
-                      Value="{DynamicResource ThemeGlassSurfacePressed}" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
-  <!-- ============ Glass list (popup content) ============ -->
-  <Style x:Key="GlassList" TargetType="ListBox">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="ItemContainerStyle" Value="{StaticResource GlassListItem}" />
-    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
-  </Style>
-
-  <!-- ============ Small text styles ============ -->
-  <Style x:Key="SecondaryTextStyle" TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="TextWrapping" Value="Wrap" />
-  </Style>
-
-  <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}" />
-    <Setter Property="FontSize" Value="12" />
+  <!-- ============ Text styles ============ -->
+  <Style x:Key="LabelText" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeMuted}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
-  <!-- ============ Context menu (Forget device) ============ -->
-  <Style TargetType="MenuItem">
-    <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="MenuItem">
-          <Border x:Name="Chrome" CornerRadius="8" Background="Transparent" Padding="12,7" Margin="4,2">
-            <ContentPresenter ContentSource="Header" />
-          </Border>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsHighlighted" Value="True">
-              <Setter TargetName="Chrome" Property="Background"
-                      Value="{DynamicResource ThemeGlassSurfaceHover}" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
-  <Style TargetType="ContextMenu">
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="ContextMenu">
-          <Border Style="{StaticResource GlassPanel}" Padding="2">
-            <ItemsPresenter />
-          </Border>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
+  <Style x:Key="MutedText" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeMuted}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
 
 </ResourceDictionary>

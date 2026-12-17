@@ -1,25 +1,31 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 
 namespace AudioBridge.App;
 
 /// <summary>
-/// Redesigned compact window: two main sections (button row + device selector) plus the
-/// morphing settings surface. All application logic lives in <see cref="AppViewModel"/> /
-/// <see cref="AudioBridge.Service.BridgeService"/>; this file only handles input, the
-/// dropdown overlays, window dragging and the settings morph animation.
+/// Code-behind for the AI_UI-ported window. Handles ONLY: window dragging, the four
+/// popup overlays, the settings morph animation, the waveform art and trivial button
+/// forwards. All state/commands live in <see cref="AppViewModel"/>.
 /// </summary>
 public partial class MainWindow : Window
 {
+    /// <summary>Bar heights from the AI_UI SignalArt design (viewBox 220x56, 27 bars).</summary>
+    private static readonly double[] WaveHeights =
+        { 4, 7, 5, 13, 9, 20, 32, 15, 26, 47, 32, 18, 37, 53, 31, 22, 40, 27, 13, 22, 11, 8, 12, 5, 6, 4, 3 };
+
     private readonly AppViewModel _viewModel;
     private bool _settingsOpen;
     private bool _animating;
-    private bool _syncingDropdown;
+    private bool _syncingPopup;
     private readonly bool _reducedMotion;
+    private Border? _activePopup;
 
     internal MainWindow(AppViewModel viewModel)
     {
@@ -28,17 +34,158 @@ public partial class MainWindow : Window
         DataContext = viewModel;
         _reducedMotion = DetectReducedMotion();
         RootBorder.MouseLeftButtonDown += Root_MouseLeftButtonDown;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        Loaded += (_, _) => BuildWaveform(_viewModel.IsPhoneConnected);
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AppViewModel.IsPhoneConnected) ||
+            e.PropertyName == nameof(AppViewModel.ThemeName))
+        {
+            BuildWaveform(_viewModel.IsPhoneConnected);
+        }
     }
 
     // ------------------------------------------------------------------ buttons
 
     private void BluetoothButton_Click(object sender, RoutedEventArgs e) =>
-        _viewModel.ToggleBluetoothCommand.Execute(null);
+        _viewModel.ToggleRadioCommand.Execute(null);
 
     private void MinimizeButton_Click(object sender, RoutedEventArgs e) =>
         (Application.Current as App)?.MinimizeToTray();
 
-    // ------------------------------------------------------------------ dragging (borderless window)
+    private void SettingsButton_Click(object sender, RoutedEventArgs e) => ToggleSettings();
+
+    private void ActionsButton_Click(object sender, RoutedEventArgs e) =>
+        TogglePopup(ActionsButton, ActionsOverlay, rightAlign: true);
+
+    private void ThemeButton_Click(object sender, RoutedEventArgs e) =>
+        TogglePopup(ThemeButton, ThemeOverlay, rightAlign: true);
+
+    private void DeviceButton_RightClick(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        TogglePopup(ActionsButton, ActionsOverlay, rightAlign: true);
+    }
+
+    private void ThemeOption_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is string name) _viewModel.ThemeName = name;
+        CloseAllPopups();
+    }
+
+    private void ActionOption_Click(object sender, RoutedEventArgs e)
+    {
+        switch ((sender as FrameworkElement)?.Tag as string)
+        {
+            case "forget": _viewModel.ForgetCommand.Execute(null); break;
+            case "copy": _viewModel.CopyDiagnosticsCommand.Execute(null); break;
+            case "reset": _viewModel.ResetSettingsCommand.Execute(null); break;
+        }
+
+        CloseAllPopups();
+    }
+
+    // ------------------------------------------------------------------ popup management
+
+    private void DeviceButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_activePopup == DeviceOverlay)
+        {
+            CloseAllPopups();
+            return;
+        }
+
+        _syncingPopup = true;
+        DeviceListbox.SelectedItem = _viewModel.SelectedDevice;
+        _syncingPopup = false;
+        OpenPopup(DeviceButton, DeviceOverlay, above: false, rightAlign: false);
+    }
+
+    private void OutputButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_activePopup == OutputOverlay)
+        {
+            CloseAllPopups();
+            return;
+        }
+
+        _syncingPopup = true;
+        OutputListbox.SelectedItem = _viewModel.SelectedOutputItem;
+        _syncingPopup = false;
+        OpenPopup(OutputButton, OutputOverlay, above: true, rightAlign: false);
+    }
+
+    private void TogglePopup(Button anchor, Border overlay, bool rightAlign)
+    {
+        if (_activePopup == overlay)
+        {
+            CloseAllPopups();
+            return;
+        }
+
+        OpenPopup(anchor, overlay, above: false, rightAlign);
+    }
+
+    private void OpenPopup(Button anchor, Border overlay, bool above, bool rightAlign)
+    {
+        CloseAllPopups();
+
+        var transform = anchor.TransformToVisual(RootGrid);
+        var origin = transform.Transform(new Point(0, 0));
+        var anchorRect = new Rect(origin.X, origin.Y, anchor.ActualWidth, anchor.ActualHeight);
+
+        overlay.MinWidth = 168;
+        overlay.Width = rightAlign ? double.NaN : Math.Max(168, anchorRect.Width);
+
+        overlay.Visibility = Visibility.Visible;
+        overlay.UpdateLayout();
+
+        var left = rightAlign ? anchorRect.Right - overlay.ActualWidth : anchorRect.Left;
+        left = Math.Max(8, Math.Min(left, RootGrid.ActualWidth - overlay.ActualWidth - 8));
+
+        var top = above ? anchorRect.Top - overlay.ActualHeight - 6 : anchorRect.Bottom + 6;
+        top = Math.Max(8, Math.Min(top, RootGrid.ActualHeight - overlay.ActualHeight - 8));
+
+        overlay.Margin = new Thickness(left, top, 0, 0);
+        _activePopup = overlay;
+        PopupBackdrop.Visibility = Visibility.Visible;
+    }
+
+    private void CloseAllPopups()
+    {
+        ThemeOverlay.Visibility = Visibility.Collapsed;
+        DeviceOverlay.Visibility = Visibility.Collapsed;
+        ActionsOverlay.Visibility = Visibility.Collapsed;
+        OutputOverlay.Visibility = Visibility.Collapsed;
+        PopupBackdrop.Visibility = Visibility.Collapsed;
+        _activePopup = null;
+    }
+
+    private void PopupBackdrop_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => CloseAllPopups();
+
+    private void DeviceList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingPopup) return;
+        if (e.AddedItems.Count > 0 && e.AddedItems[0] is DeviceItem item)
+        {
+            _viewModel.UserSelectDevice(item);
+            CloseAllPopups();
+        }
+    }
+
+    private void OutputList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingPopup) return;
+        if (e.AddedItems.Count > 0 && e.AddedItems[0] is OutputItem item)
+        {
+            _viewModel.SelectedOutputItem = item;
+            CloseAllPopups();
+        }
+    }
+
+    // ------------------------------------------------------------------ window dragging
 
     private void Root_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -60,86 +207,35 @@ public partial class MainWindow : Window
         return false;
     }
 
-    // ------------------------------------------------------------------ dropdown overlays
+    // ------------------------------------------------------------------ Escape handling
 
-    private void DeviceButton_Click(object sender, RoutedEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (DeviceOverlay.Visibility == Visibility.Visible)
+        if (e.Key == Key.Escape)
         {
-            CloseAllDropdowns();
-            return;
+            if (_activePopup is not null)
+            {
+                CloseAllPopups();
+                e.Handled = true;
+            }
+            else if (_settingsOpen)
+            {
+                ToggleSettings();
+                e.Handled = true;
+            }
         }
 
-        _syncingDropdown = true;
-        DeviceListbox.SelectedItem = _viewModel.SelectedDevice;
-        _syncingDropdown = false;
-        OpenDropdown(DeviceButton, DeviceOverlay);
-    }
-
-    private void OutputButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (OutputOverlay.Visibility == Visibility.Visible)
-        {
-            CloseAllDropdowns();
-            return;
-        }
-
-        _syncingDropdown = true;
-        OutputListbox.SelectedItem = _viewModel.SelectedOutputItem;
-        _syncingDropdown = false;
-        OpenDropdown(OutputButton, OutputOverlay);
-    }
-
-    private void OpenDropdown(Button anchor, Border overlay)
-    {
-        CloseAllDropdowns();
-
-        var transform = anchor.TransformToVisual(RootGrid);
-        var origin = transform.Transform(new Point(0, 0));
-
-        overlay.Width = Math.Min(320, Math.Max(220, RootGrid.ActualWidth - origin.X));
-        overlay.Margin = new Thickness(origin.X, origin.Y + anchor.ActualHeight + 6, 0, 0);
-        overlay.Visibility = Visibility.Visible;
-        DropdownBackdrop.Visibility = Visibility.Visible;
-    }
-
-    private void CloseAllDropdowns()
-    {
-        DeviceOverlay.Visibility = Visibility.Collapsed;
-        OutputOverlay.Visibility = Visibility.Collapsed;
-        DropdownBackdrop.Visibility = Visibility.Collapsed;
-    }
-
-    private void Backdrop_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => CloseAllDropdowns();
-
-    private void DeviceList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_syncingDropdown) return;
-        if (e.AddedItems.Count > 0 && e.AddedItems[0] is DeviceItem item)
-        {
-            _viewModel.UserSelectDevice(item);
-            CloseAllDropdowns();
-        }
-    }
-
-    private void OutputList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_syncingDropdown) return;
-        if (e.AddedItems.Count > 0 && e.AddedItems[0] is OutputItem item)
-        {
-            _viewModel.SelectedOutputItem = item;
-            CloseAllDropdowns();
-        }
+        base.OnKeyDown(e);
     }
 
     // ------------------------------------------------------------------ settings morph animation
-
-    private void SettingsButton_Click(object sender, RoutedEventArgs e) => ToggleSettings();
+    // The glass surface grows out of the Settings button's rect and fills the card,
+    // mirroring the AI_UI clip-path morph (inset(gear) -> inset(0)), reversed on close.
 
     private void ToggleSettings()
     {
-        if (_animating) return; // repeated clicks during a transition are ignored (no conflicts)
-        CloseAllDropdowns();
+        if (_animating) return; // repeated clicks during a transition are ignored
+        CloseAllPopups();
 
         if (_reducedMotion)
         {
@@ -153,54 +249,50 @@ public partial class MainWindow : Window
         else AnimateSettingsClose();
     }
 
+    private Rect GearRectInCard()
+    {
+        var transform = SettingsButton.TransformToVisual(CardGrid);
+        var origin = transform.Transform(new Point(0, 0));
+        return new Rect(origin.X, origin.Y, SettingsButton.ActualWidth, SettingsButton.ActualHeight);
+    }
+
     private void ShowSettingsInstant()
     {
-        MainContent.Visibility = Visibility.Collapsed;
-        MainContent.Opacity = 1;
-        MainContent.BeginAnimation(OpacityProperty, null);
+        MainContent.Opacity = 0;
+        MainContent.IsHitTestVisible = false;
 
         SettingsSurface.Visibility = Visibility.Visible;
         SettingsSurface.Margin = new Thickness(0);
-        SettingsSurface.Width = RootGrid.ActualWidth;
-        SettingsSurface.Height = RootGrid.ActualHeight;
+        SettingsSurface.Width = CardGrid.ActualWidth;
+        SettingsSurface.Height = CardGrid.ActualHeight;
         SettingsContent.Opacity = 1;
-        SettingsContent.BeginAnimation(OpacityProperty, null);
         _settingsOpen = true;
     }
 
     private void ShowMainInstant()
     {
         SettingsSurface.Visibility = Visibility.Collapsed;
-        SettingsSurface.BeginAnimation(OpacityProperty, null);
         SettingsContent.Opacity = 0;
-        MainContent.Visibility = Visibility.Visible;
         MainContent.Opacity = 1;
-        MainContent.BeginAnimation(OpacityProperty, null);
+        MainContent.IsHitTestVisible = true;
         _settingsOpen = false;
-    }
-
-    private Rect SettingsButtonRectInRoot()
-    {
-        var transform = SettingsButton.TransformToVisual(RootGrid);
-        var origin = transform.Transform(new Point(0, 0));
-        return new Rect(origin.X, origin.Y, SettingsButton.ActualWidth, SettingsButton.ActualHeight);
     }
 
     private void AnimateSettingsOpen()
     {
-        var start = SettingsButtonRectInRoot();
-        var targetWidth = RootGrid.ActualWidth;
-        var targetHeight = RootGrid.ActualHeight;
+        var start = GearRectInCard();
+        var targetWidth = CardGrid.ActualWidth;
+        var targetHeight = CardGrid.ActualHeight;
         var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
 
-        // 1) Main controls transition out of view...
+        // 1) Main controls fade out...
         var fadeOut = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(110)))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
         };
         fadeOut.Completed += (_, _) =>
         {
-            MainContent.Visibility = Visibility.Collapsed;
+            MainContent.IsHitTestVisible = false;
 
             // 2) ...the glass surface grows out of the Settings button...
             SettingsSurface.Visibility = Visibility.Visible;
@@ -231,11 +323,9 @@ public partial class MainWindow : Window
 
     private void AnimateSettingsClose()
     {
-        // Restore main content invisibly so the button rect is a valid animation target.
-        MainContent.Visibility = Visibility.Visible;
-        MainContent.Opacity = 0;
+        MainContent.IsHitTestVisible = true;
 
-        var end = SettingsButtonRectInRoot();
+        var end = GearRectInCard();
         var startWidth = SettingsSurface.Width;
         var startHeight = SettingsSurface.Height;
         var startMargin = SettingsSurface.Margin;
@@ -303,6 +393,44 @@ public partial class MainWindow : Window
         Storyboard.SetTarget(animation, target);
         Storyboard.SetTargetProperty(animation, new PropertyPath(property));
         sb.Children.Add(animation);
+    }
+
+    // ------------------------------------------------------------------ waveform art (SignalArt)
+
+    private void BuildWaveform(bool connected)
+    {
+        if (WaveformCanvas is null) return;
+        WaveformCanvas.Children.Clear();
+
+        var stroke = TryFindResource(connected ? "ThemeAccent" : "ThemeMuted") as Brush ?? Brushes.Gray;
+
+        var line = new Line
+        {
+            X1 = 0, Y1 = 28, X2 = 220, Y2 = 28,
+            Stroke = stroke,
+            StrokeThickness = 1.2,
+            StrokeDashArray = new DoubleCollection { 2, 4 },
+            Opacity = 0.36,
+        };
+        WaveformCanvas.Children.Add(line);
+
+        for (var i = 0; i < WaveHeights.Length; i++)
+        {
+            var h = connected ? WaveHeights[i] : 3;
+            var x = 12 + i * 7.5;
+            var bar = new Rectangle
+            {
+                Width = 2.5,
+                Height = h,
+                RadiusX = 1.25,
+                RadiusY = 1.25,
+                Fill = stroke,
+                Opacity = 0.48 + 0.52 * (1 - Math.Abs(i - 13) / 13.0),
+            };
+            Canvas.SetLeft(bar, x - 1.25);
+            Canvas.SetTop(bar, 28 - h / 2);
+            WaveformCanvas.Children.Add(bar);
+        }
     }
 
     /// <summary>Respects the Windows "show animations" accessibility setting when present.</summary>

@@ -27,6 +27,46 @@ internal static class Program
         Console.WriteLine($"OS           : {RuntimeInformation.OSDescription}");
         Console.WriteLine();
 
+        // Diagnostic mode: list audio sessions on the default render endpoint.
+        // Usage: AudioBridge.Probe --sessions [seconds]   (PLAY MUSIC ON THE PHONE)
+        if (args.Length > 0 && args[0].Equals("--sessions", StringComparison.OrdinalIgnoreCase))
+        {
+            var seconds = args.Length > 1 && int.TryParse(args[1], out var parsed) ? parsed : 30;
+            using var reg = new OutputDeviceRegistry();
+            var suppressor = new AutoPlaybackSuppressor();
+            var device = reg.AcquireDevice(null);
+            if (device is null)
+            {
+                Console.WriteLine("No default render device found.");
+                return 7;
+            }
+
+            Console.WriteLine($"Scanning sessions on '{OutputDeviceRegistry.GetFriendlyName(device)}' for {seconds}s.");
+            Console.WriteLine(">>> PLAY MUSIC ON THE PHONE NOW <<<");
+
+            var seen = new List<AudioSessionInfo>();
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            while (stopwatch.Elapsed.TotalSeconds < seconds)
+            {
+                var sessions = suppressor.SnapshotSessions(device);
+                foreach (var session in sessions)
+                {
+                    if (!seen.Any(s => s.SessionId == session.SessionId && s.ProcessId == session.ProcessId))
+                    {
+                        seen.Add(session);
+                        Console.WriteLine($"[{stopwatch.Elapsed:mm\\:ss}] NEW: {session.Describe()}  display='{session.DisplayName}'");
+                    }
+                }
+
+                await Task.Delay(1000);
+            }
+
+            Console.WriteLine($"Total distinct sessions seen: {seen.Count}");
+            foreach (var session in seen)
+                Console.WriteLine($"  {session.Describe()}  display='{session.DisplayName}'");
+            return 0;
+        }
+
         // Diagnostic mode: verify system Bluetooth radio control (Windows.Devices.Radios).
         // Usage: AudioBridge.Probe --radio off|on
         if (args.Length > 0 && args[0].Equals("--radio", StringComparison.OrdinalIgnoreCase))
