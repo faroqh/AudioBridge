@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <RootNamespace>AudioBridge.Bluetooth</RootNamespace>
+    <Description>Bluetooth A2DP sink integration built on the public Windows.Media.Audio.AudioPlaybackConnection API.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AudioBridge.Core\AudioBridge.Core.csproj" />
+  </ItemGroup>
+
+</Project>

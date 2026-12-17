@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <RootNamespace>AudioBridge.Probe</RootNamespace>
+    <AssemblyName>AudioBridge.Probe</AssemblyName>
+    <Description>AudioBridge feasibility/diagnostic probe: verifies the Windows A2DP sink path on real hardware.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AudioBridge.Audio\AudioBridge.Audio.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <RootNamespace>AudioBridge.Audio</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>WASAPI audio engine: A2DP sink capture, resampling, mixing, anti-clipping limiter, output routing and endpoint volume.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AudioBridge.Core\AudioBridge.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <RootNamespace>AudioBridge.Service</RootNamespace>
+    <Description>Background bridge service: connection lifecycle, reconnection scheduling, capture orchestration and status aggregation.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AudioBridge.Core\AudioBridge.Core.csproj" />
+    <ProjectReference Include="..\AudioBridge.Bluetooth\AudioBridge.Bluetooth.csproj" />
+    <ProjectReference Include="..\AudioBridge.Audio\AudioBridge.Audio.csproj" />
+  </ItemGroup>
+
+</Project>

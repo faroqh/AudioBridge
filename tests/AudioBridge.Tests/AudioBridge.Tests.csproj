@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <Description>Unit tests for AudioBridge: DSP, reconnect policy, settings, suppression logic.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AudioBridge.Core\AudioBridge.Core.csproj" />
+    <ProjectReference Include="..\..\src\AudioBridge.Bluetooth\AudioBridge.Bluetooth.csproj" />
+    <ProjectReference Include="..\..\src\AudioBridge.Audio\AudioBridge.Audio.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,71 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{D261F02A-ED67-4BEB-9D4E-15B581BD6DF0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioBridge.Core", "src\AudioBridge.Core\AudioBridge.Core.csproj", "{7E65CC73-334C-41A7-B693-D07BD3D54837}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioBridge.Bluetooth", "src\AudioBridge.Bluetooth\AudioBridge.Bluetooth.csproj", "{91E61EAF-2C1A-4E91-BD29-57284A068C54}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioBridge.Probe", "src\AudioBridge.Probe\AudioBridge.Probe.csproj", "{702E6F77-372D-4917-BF18-CC186B095C6D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioBridge.Audio", "src\AudioBridge.Audio\AudioBridge.Audio.csproj", "{BF895BFD-085D-4939-8513-0D9404335F59}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioBridge.Service", "src\AudioBridge.Service\AudioBridge.Service.csproj", "{F59C284C-8A8E-46CA-B821-97C47D56F5FE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioBridge.App", "src\AudioBridge.App\AudioBridge.App.csproj", "{999C3B2D-AA87-4B1A-BE55-D7E794D3A010}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{19D51F99-2CF7-47F7-BEC5-69FC87356D8B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioBridge.Tests", "tests\AudioBridge.Tests\AudioBridge.Tests.csproj", "{27E82A87-FF3D-4FE5-B790-F309D2B05788}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7E65CC73-334C-41A7-B693-D07BD3D54837}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7E65CC73-334C-41A7-B693-D07BD3D54837}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7E65CC73-334C-41A7-B693-D07BD3D54837}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7E65CC73-334C-41A7-B693-D07BD3D54837}.Release|Any CPU.Build.0 = Release|Any CPU
+		{91E61EAF-2C1A-4E91-BD29-57284A068C54}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{91E61EAF-2C1A-4E91-BD29-57284A068C54}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{91E61EAF-2C1A-4E91-BD29-57284A068C54}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{91E61EAF-2C1A-4E91-BD29-57284A068C54}.Release|Any CPU.Build.0 = Release|Any CPU
+		{702E6F77-372D-4917-BF18-CC186B095C6D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{702E6F77-372D-4917-BF18-CC186B095C6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{702E6F77-372D-4917-BF18-CC186B095C6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{702E6F77-372D-4917-BF18-CC186B095C6D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BF895BFD-085D-4939-8513-0D9404335F59}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BF895BFD-085D-4939-8513-0D9404335F59}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BF895BFD-085D-4939-8513-0D9404335F59}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BF895BFD-085D-4939-8513-0D9404335F59}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F59C284C-8A8E-46CA-B821-97C47D56F5FE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F59C284C-8A8E-46CA-B821-97C47D56F5FE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F59C284C-8A8E-46CA-B821-97C47D56F5FE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F59C284C-8A8E-46CA-B821-97C47D56F5FE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{999C3B2D-AA87-4B1A-BE55-D7E794D3A010}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{999C3B2D-AA87-4B1A-BE55-D7E794D3A010}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{999C3B2D-AA87-4B1A-BE55-D7E794D3A010}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{999C3B2D-AA87-4B1A-BE55-D7E794D3A010}.Release|Any CPU.Build.0 = Release|Any CPU
+		{27E82A87-FF3D-4FE5-B790-F309D2B05788}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{27E82A87-FF3D-4FE5-B790-F309D2B05788}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{27E82A87-FF3D-4FE5-B790-F309D2B05788}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{27E82A87-FF3D-4FE5-B790-F309D2B05788}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{7E65CC73-334C-41A7-B693-D07BD3D54837} = {D261F02A-ED67-4BEB-9D4E-15B581BD6DF0}
+		{91E61EAF-2C1A-4E91-BD29-57284A068C54} = {D261F02A-ED67-4BEB-9D4E-15B581BD6DF0}
+		{702E6F77-372D-4917-BF18-CC186B095C6D} = {D261F02A-ED67-4BEB-9D4E-15B581BD6DF0}
+		{BF895BFD-085D-4939-8513-0D9404335F59} = {D261F02A-ED67-4BEB-9D4E-15B581BD6DF0}
+		{F59C284C-8A8E-46CA-B821-97C47D56F5FE} = {D261F02A-ED67-4BEB-9D4E-15B581BD6DF0}
+		{999C3B2D-AA87-4B1A-BE55-D7E794D3A010} = {D261F02A-ED67-4BEB-9D4E-15B581BD6DF0}
+		{27E82A87-FF3D-4FE5-B790-F309D2B05788} = {19D51F99-2CF7-47F7-BEC5-69FC87356D8B}
+	EndGlobalSection
+EndGlobal

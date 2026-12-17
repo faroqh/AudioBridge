@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Light theme semantic brushes -->
+  <SolidColorBrush x:Key="ThemeWindowBackground" Color="#FFF3F3F3" />
+  <SolidColorBrush x:Key="ThemeSurface" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="ThemeSurfaceHover" Color="#FFEAEAEA" />
+  <SolidColorBrush x:Key="ThemeTextPrimary" Color="#FF1B1B1B" />
+  <SolidColorBrush x:Key="ThemeTextSecondary" Color="#FF62646A" />
+  <SolidColorBrush x:Key="ThemeAccent" Color="#FF0067C0" />
+  <SolidColorBrush x:Key="ThemeAccentText" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="ThemeBorder" Color="#FFD6D6D6" />
+
+  <SolidColorBrush x:Key="ThemeStatusConnected" Color="#FF0F7B4E" />
+  <SolidColorBrush x:Key="ThemeStatusWarning" Color="#FF9A6700" />
+  <SolidColorBrush x:Key="ThemeStatusError" Color="#FFC42B1C" />
+  <SolidColorBrush x:Key="ThemeStatusIdle" Color="#FF8A8A8A" />
+
+</ResourceDictionary>

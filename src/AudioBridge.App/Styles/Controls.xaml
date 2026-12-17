@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Base button: large, simple, keyboard-accessible (default WPF chrome kept for
+       reliability; colors come from the active theme via DynamicResource). -->
+  <Style TargetType="{x:Type Button}">
+    <Setter Property="Background" Value="{DynamicResource ThemeSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="14,7" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{DynamicResource ThemeSurfaceHover}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.45" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Primary action (Connect / Disconnect). -->
+  <Style x:Key="PrimaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Background" Value="{DynamicResource ThemeAccent}" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeAccentText}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="MinHeight" Value="40" />
+  </Style>
+
+  <!-- Secondary/status text. -->
+  <Style x:Key="SecondaryTextStyle" TargetType="{x:Type TextBlock}">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- Status row label. -->
+  <Style x:Key="StatusLabelStyle" TargetType="{x:Type TextBlock}">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- Status row value. -->
+  <Style x:Key="StatusValueStyle" TargetType="{x:Type TextBlock}">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+</ResourceDictionary>
