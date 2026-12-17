@@ -120,6 +120,9 @@ The dashboard's "Discoverable" row states this honestly instead of faking a stat
 | Audio endpoint enumeration, names, default tracking | Verified live (Realtek device found and named correctly) |
 | WASAPI render engine starts and runs on real hardware | Verified live (render loop runs; silence-fills when no phone attached) |
 | Unit tests (DSP, resampling, limiter, ring buffer, reconnect policy, settings, suppression policy) | 34/34 passing |
+| Published single-file executable runs standalone | Verified live (Windows 11 build 26200) |
+| MSI installer: per-user install without elevation, files + Start Menu shortcut placed | Verified live (Windows 11 build 26200, MSI log: "Installation completed successfully", return 0) |
+| MSI uninstall: clean removal of files and shortcut | Verified live (return 0; user settings/logs intentionally retained) |
 | Live A2DP connection to a phone + audible bridged audio | **Pending hardware run** — requires the phone's Bluetooth on; `AudioBridge.Probe` and the app are ready (docs/TESTING.md) |
 
 No claim is made anywhere in this repository that live phone audio has been verified

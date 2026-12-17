@@ -34,7 +34,9 @@ Run manually on each combination (record results in the table below):
 
 | Result entry | Date | Machine | Passed | Notes |
 |---|---|---|---|---|
-| _(fill in per run)_ | | | | |
+| Installer install/uninstall (not a BT matrix row) | 2026-12-17 | Windows 11 build 26200, x64 | Yes | Per-user MSI, no elevation; install + uninstall verified via MSI logs and filesystem checks |
+| App smoke run (render engine, tray, window, endpoints) | 2026-12-17 | Windows 11 build 26200, Realtek HD Audio | Yes | Render loop runs; silence-fills correctly with no phone attached |
+| _(fill in per BT run)_ | | | | |
 
 ## End-to-end acceptance test (20 steps)
 
