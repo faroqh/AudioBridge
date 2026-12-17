@@ -97,14 +97,49 @@ internal static class Program
             Console.WriteLine($"State after Open   : {connection.State}");
             Console.WriteLine();
 
-            // --- 3. What changed on the audio endpoints? ---
-            await Task.Delay(2000);
+            // --- 3. Diagnostics + patient wait for the A2DP SNK capture endpoint.
+            //        The endpoint typically appears once the phone actually streams
+            //        audio - so START PLAYING SOMETHING ON THE PHONE.
+            void PrintDiagnostics(string title)
+            {
+                Console.WriteLine($"--- Diagnostics: {title} ---");
+                var render = registry.AcquireDevice(null);
+                if (render is not null)
+                {
+                    var suppressor = new AutoPlaybackSuppressor();
+                    var sessions = suppressor.SnapshotSessions(render);
+                    Console.WriteLine($"  Audio sessions on default render endpoint: {sessions.Count}");
+                    foreach (var s in sessions)
+                        Console.WriteLine($"    {s.Describe()}  [display: {s.DisplayName}]");
+                }
+
+                var allCapture = registry.ScanCaptureEndpointsAllStates()
+                    .Where(c => c.Name.Contains("A2DP", StringComparison.OrdinalIgnoreCase)
+                             || c.Name.Contains("Redmi", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+                Console.WriteLine($"  Redmi/A2DP capture endpoints (any state): {allCapture.Count}");
+                foreach (var c in allCapture)
+                    Console.WriteLine($"    [state {c.State}] {c.Name}   (1=active 2=disabled 4=notpresent)");
+                Console.WriteLine();
+            }
+
+            PrintDiagnostics("after Open");
+
+            Console.WriteLine(">>> START PLAYING AUDIO ON THE PHONE NOW - waiting up to 45 s for the sink endpoint <<<");
+            List<(string Id, string Name)> candidates = new();
+            for (var attempt = 1; attempt <= 45 && candidates.Count == 0; attempt++)
+            {
+                await Task.Delay(1000);
+                candidates = registry.ScanCaptureEndpoints()
+                    .Where(c => c.Name.Contains("A2DP", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+                if (candidates.Count > 0)
+                    Console.WriteLine($"A2DP capture endpoint appeared after {attempt} s.");
+            }
+
             PrintEndpoints(registry, "AFTER OPEN");
 
             // --- 4. Can we capture the phone's PCM? ---
-            var candidates = registry.ScanCaptureEndpoints()
-                .Where(c => c.Name.Contains("A2DP", StringComparison.OrdinalIgnoreCase))
-                .ToList();
             Console.WriteLine($"A2DP capture endpoints: {candidates.Count}");
             foreach (var c in candidates)
                 Console.WriteLine($"  - {c.Name}");
@@ -119,12 +154,12 @@ internal static class Program
                     source.CaptureStopped += () => Console.WriteLine("[capture] stream stopped");
                     source.Attach(captureDevice, 48000, 2);
 
-                    Console.WriteLine(">>> PLAY AUDIO ON THE PHONE NOW - measuring for 8 seconds <<<");
+                    Console.WriteLine("Measuring the captured stream for 15 s (keep the music playing)...");
                     var scratch = new float[48000 * 2];
                     var peak = 0.0;
                     var nonZero = 0L;
                     var total = 0L;
-                    var deadline = DateTime.UtcNow.AddSeconds(8);
+                    var deadline = DateTime.UtcNow.AddSeconds(15);
                     while (DateTime.UtcNow < deadline)
                     {
                         var got = source.ReadFrames(scratch);
@@ -142,14 +177,13 @@ internal static class Program
                     Console.WriteLine($"  peak {peak:F4}, non-zero samples {nonZero}/{total}");
                     Console.WriteLine(peak > 0.001
                         ? "RESULT: live audio data received from the phone."
-                        : "RESULT: endpoint streamed data but all samples were silence (play something on the phone and re-run).");
+                        : "RESULT: endpoint streamed data but all samples were silence.");
                 }
             }
             else
             {
-                Console.WriteLine();
-                Console.WriteLine("No A2DP SNK capture endpoint appeared.");
-                Console.WriteLine("Listen on the PC: if phone audio is audible, Windows routed it internally to the default output.");
+                PrintDiagnostics("after 45 s wait");
+                Console.WriteLine("No active A2DP SNK capture endpoint appeared.");
             }
 
             Console.WriteLine();

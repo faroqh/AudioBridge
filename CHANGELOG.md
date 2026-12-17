@@ -3,6 +3,28 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; the project adheres to semantic versioning.
 
+## [0.2.0] - 2026-12-18
+
+### Changed
+- Complete UI redesign per the "Liquid Glass" brief: compact borderless glass window
+  that follows Windows light/dark mode and accent color; two main sections
+  (Bluetooth/Settings/Minimize button row + grouped device selector with disconnect X);
+  in-window glass dropdowns; the separate settings window was removed.
+- Settings now morph out of the Settings button into a full-window glass panel
+  (eased, reversible, double-click-guarded, respects the Windows reduced-motion
+  setting) containing exactly one volume slider (Android volume, per product decision)
+  and the output-device selector. The same gear control collapses it back.
+- Selecting a device in the dropdown connects to it (existing Connect API); the device
+  dropdown's context menu preserves Forget device and adds Copy diagnostics / Reset
+  settings so no functionality was lost.
+- Window X button minimizes to tray (existing behavior); tray menu unchanged.
+
+### Removed
+- Media transport buttons (Previous/Play/Pause/Next): phone-side AVRCP transport has
+  no public Windows API; removed per product decision instead of shipping stubs.
+- Main-window volume sliders and status rows (per redesign brief). Windows/Master
+  volumes remain backend-only (persisted + applied).
+
 ## [0.1.0] - 2026-12-17
 
 ### Added

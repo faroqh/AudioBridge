@@ -52,8 +52,9 @@ Bluetooth settings, wired/USB output connected.
 7. Verify it is audible through the wired headphones.
 8. Play Windows audio at the same time.
 9. Verify both sources are audible together.
-10. Adjust Android, Windows and Master volumes separately; each must change only its
-    intended level (Windows volume is device-wide — see FEASIBILITY.md).
+10. Open Settings (morph animation): adjust the Android volume slider — the only
+    volume control in the redesigned UI (Windows/Master volumes remain backend-applied;
+    see FEASIBILITY.md).
 11. Close the window; verify the app remains in the tray.
 12. Confirm the Bluetooth connection remains active (phone shows connected; audio continues).
 13. Play audio after sleep/resume.
@@ -69,6 +70,22 @@ Bluetooth settings, wired/USB output connected.
     reconnects when auto-reconnect is enabled.
 20. Exit via the tray menu; verify all AudioBridge processes stop cleanly (no lingering
     `AudioBridge.exe` in Task Manager; Windows plays audio normally).
+
+## Redesigned UI checks (0.2.0)
+
+- Bluetooth button toggles AudioBridge; tooltip reflects radio + connection state; icon
+  tints with the Windows accent color while active.
+- Settings button morphs the glass surface open from the button; the gear inside
+  collapses it back; rapid double-clicks never break the animation; Windows "show
+  animations" off → instant switch.
+- Window X minimizes to tray; the bridge keeps running; tray Open/Reconnect still work.
+- Device dropdown lists paired phones; selecting one connects; the X disconnects;
+  right-click → Forget device / Copy diagnostics / Reset settings.
+- Settings view: Android slider changes the phone-stream level; the output selector
+  lists devices and re-routes audio; opening/closing Settings never drops the
+  Bluetooth connection or resets routing.
+- Theme follows Windows light/dark + accent; text stays readable on both; the glass
+  surfaces remain legible against bright and dark desktops.
 
 ## Feasibility probe (hardware, CLI)
 

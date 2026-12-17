@@ -28,9 +28,16 @@ network access — ever.
 
 ## Features
 
-- One small dashboard: Bluetooth state, active state, phone connection, output device,
-  three volume sliders, connect/disconnect, settings. Dark/light/system theme, high-DPI,
-  keyboard accessible, native tray with balloon notifications.
+- Compact **Liquid Glass interface** (0.2.0 redesign): rounded translucent window that
+  follows Windows light/dark mode and accent color, with three equal glass buttons
+  (Bluetooth toggle / Settings / Minimize-to-tray) and a grouped device selector
+  (dropdown + disconnect X). Selecting a phone connects it; right-click the selector
+  for Forget device / Copy diagnostics / Reset settings. High-DPI, keyboard accessible.
+- **Settings morph** out of the Settings button into a full-window glass panel holding
+  exactly one Android volume slider and the output-device selector; the same gear
+  button collapses it back. Eased, reversible, double-click-safe, and instant when
+  Windows "show animations" is off.
+- Native tray with balloon notifications (de-duplicated).
 - Close button hides to tray — the bridge keeps running. Tray menu: Open,
   Enable/Disable AudioBridge, Reconnect, Exit (Exit is the only way to quit).
 - Automatic reconnection with exponential backoff after drops, sleep/resume, Bluetooth
@@ -51,8 +58,17 @@ network access — ever.
 ## Known limitations (read this)
 
 - **Windows volume is device-wide.** Per-source Windows gain would need a signed
-  virtual audio driver; that was deliberately not built. The Windows slider controls
-  the real endpoint volume of the selected device (like the system slider does).
+  virtual audio driver; that was deliberately not built. The backend still applies the
+  persisted Windows (endpoint) volume to the selected device.
+- **No media transport buttons.** Controlling the phone's own music player over A2DP
+  (AVRCP transport) has no public Windows API; the Previous/Play/Pause/Next row was
+  removed per product decision (2026-12-18) rather than shipped as non-functional stubs.
+- **One visible volume slider** (Android volume, in the morphing Settings panel) per the
+  redesign brief. Windows/Master volumes remain backend-only (persisted + applied;
+  resettable via the device dropdown's context menu).
+- **Liquid Glass is a WPF approximation.** True Fluent/Mica backdrop materials require
+  WinUI 3; this WPF build uses layered translucent surfaces, rounded corners, edge
+  highlights and soft shadows — the closest continuous equivalent.
 - **Discoverability is Windows' job.** No public API exists to toggle/query classic
   Bluetooth discoverability; AudioBridge opens the Windows Bluetooth settings page for
   pairing and shows the radio state honestly.
@@ -120,7 +136,7 @@ folder and, if you enabled it, the per-user Run entry
 
 1. Pair the phone: **Settings → Bluetooth & devices → Add device** (Windows controls
    discoverability; AudioBridge can open this page for you).
-2. Open AudioBridge, select the phone, press **Connect**.
+2. Open AudioBridge and select the phone in the device dropdown (selecting connects it).
 3. Play audio on the phone — it is bridged to your selected output device together
    with normal Windows audio.
 

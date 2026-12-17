@@ -129,6 +129,9 @@ public partial class App : Application
         _mainWindow.Topmost = false; // brief flash to bring it forward
     }
 
+    /// <summary>Hide the window to the tray (the window's X button). The bridge keeps running.</summary>
+    public void MinimizeToTray() => _mainWindow?.Hide();
+
     private void OnMainWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         if (_allowExit) return;

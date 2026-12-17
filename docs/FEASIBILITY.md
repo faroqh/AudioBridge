@@ -69,6 +69,11 @@ feedback path. AudioBridge therefore implements:
 - **Master volume** — output trim for the bridged stream, followed by a hard
   anti-clipping limiter (output can never exceed -0.45 dBFS).
 
+Since the 0.2.0 UI redesign, only the **Android volume** has a visible slider (in the
+morphing Settings panel, per product decision). Windows and Master volumes remain fully
+functional in the backend (persisted, applied, resettable via the device dropdown's
+context menu) but have no dedicated UI surface.
+
 A fully independent per-source "Windows gain" would require a signed virtual audio
 endpoint driver. That was deliberately **not** implemented: it would add signing
 cost/complexity for a marginal benefit, and the spec allows the lowest practical

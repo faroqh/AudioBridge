@@ -96,6 +96,45 @@ public sealed class OutputDeviceRegistry : IDisposable
     public IReadOnlyList<(string Id, string Name)> ScanCaptureEndpoints() =>
         Enumerate(CoreAudioConstants.DataFlowCapture).Select(d => (d.Id, d.Name)).ToList();
 
+    /// <summary>Lists capture endpoints in ANY state (1=active, 2=disabled, 4=not present). Diagnostic.</summary>
+    public IReadOnlyList<(string Id, string Name, uint State)> ScanCaptureEndpointsAllStates()
+    {
+        var list = new List<(string Id, string Name, uint State)>();
+        const uint allStates = 0x7; // ACTIVE | DISABLED | NOTPRESENT
+        if (_enumerator.EnumAudioEndpoints(CoreAudioConstants.DataFlowCapture, allStates, out var collection) != 0)
+            return list;
+
+        try
+        {
+            collection.GetCount(out var count);
+            for (var i = 0; i < count; i++)
+            {
+                if (collection.Item((uint)i, out var device) != 0) continue;
+                try
+                {
+                    device.GetId(out var id);
+                    device.GetState(out var state);
+                    var name = GetFriendlyName(device);
+                    if (!string.IsNullOrEmpty(id)) list.Add((id, name, state));
+                }
+                finally
+                {
+                    TryRelease(device);
+                }
+            }
+        }
+        catch
+        {
+            // Best effort.
+        }
+        finally
+        {
+            TryRelease(collection);
+        }
+
+        return list;
+    }
+
     private List<OutputDeviceInfo> Enumerate(uint dataFlow)
     {
         var list = new List<OutputDeviceInfo>();

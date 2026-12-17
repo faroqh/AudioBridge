@@ -14,6 +14,7 @@ internal sealed class DeviceItem
 {
     public required string Id { get; init; }
     public required string Name { get; init; }
+    public override string ToString() => Name;
 }
 
 internal sealed class OutputItem
@@ -21,20 +22,31 @@ internal sealed class OutputItem
     /// <summary>null = follow the system default.</summary>
     public string? Id { get; init; }
     public required string Name { get; init; }
+    public override string ToString() => Name;
 }
 
 /// <summary>
-/// Single view model shared by the main window and the settings window. It pulls state
-/// from <see cref="BridgeService"/> on every status change plus a 1 s timer (for the live
-/// Windows endpoint volume), and writes user input straight through to the service.
+/// View model for the redesigned (Liquid Glass) UI. Pulls state from <see cref="BridgeService"/>
+/// on every status change plus a 1 s timer, and writes user input straight through.
+///
+/// UI mapping (redesign brief 2026-12-18):
+///  - Bluetooth button      -> service.SetEnabled (existing enable/disable, radio-aware tooltip)
+///  - Device dropdown       -> existing device list; selecting a device connects to it
+///  - Device X button       -> existing Disconnect
+///  - Settings (morph view) -> ONE volume slider (Android volume, per user decision)
+///                              + the existing output-device selector
+///  - Window X button       -> hide to tray (existing behavior; App.MinimizeToTray)
+///  - Media buttons         -> REMOVED per user decision (phone-side AVRCP transport has
+///                              no public Windows API; no fakes shipped)
+///  - Windows/Master volumes-> backend-only now (persisted + applied, no UI surface)
 /// </summary>
 internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly BridgeService _service;
     private readonly ILogger _log;
     private readonly DispatcherTimer _pollTimer;
-    private readonly RelayCommand _connectCommand;
-    private readonly RelayCommand _retryCommand;
+    private readonly RelayCommand _toggleBluetoothCommand;
+    private readonly RelayCommand _disconnectDeviceCommand;
     private readonly RelayCommand _forgetCommand;
     private bool _refreshing;
     private bool _disposed;
@@ -46,26 +58,31 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
     private string _bluetoothStateText = "...";
     public string BluetoothStateText { get => _bluetoothStateText; private set => Set(ref _bluetoothStateText, value); }
 
-    private string _appStateText = "...";
-    public string AppStateText { get => _appStateText; private set => Set(ref _appStateText, value); }
-
-    private string _phoneStateText = "Not connected";
-    public string PhoneStateText { get => _phoneStateText; private set => Set(ref _phoneStateText, value); }
+    private bool _isBridgeEnabled;
+    public bool IsBridgeEnabled { get => _isBridgeEnabled; private set => Set(ref _isBridgeEnabled, value); }
 
     private bool _isPhoneConnected;
     public bool IsPhoneConnected { get => _isPhoneConnected; private set => Set(ref _isPhoneConnected, value); }
+
+    private string _bluetoothToolTip = string.Empty;
+    public string BluetoothToolTip { get => _bluetoothToolTip; private set => Set(ref _bluetoothToolTip, value); }
+
+    /// <summary>Resource key for the Bluetooth icon tint (accent when the bridge is active).</summary>
+    private string _bluetoothIconKey = "ThemeTextPrimary";
+    public string BluetoothIconKey { get => _bluetoothIconKey; private set => Set(ref _bluetoothIconKey, value); }
+
+    private string _deviceToolTip = "Select a phone to connect";
+    public string DeviceToolTip { get => _deviceToolTip; private set => Set(ref _deviceToolTip, value); }
+
+    /// <summary>Compact status line: only shown for important messages (errors, fallbacks, retries).</summary>
+    private string _compactStatus = string.Empty;
+    public string CompactStatus { get => _compactStatus; private set => Set(ref _compactStatus, value); }
 
     private string _statusMessage = string.Empty;
     public string StatusMessage { get => _statusMessage; private set => Set(ref _statusMessage, value); }
 
     private string _statusBrushKey = "ThemeStatusIdle";
     public string StatusBrushKey { get => _statusBrushKey; private set => Set(ref _statusBrushKey, value); }
-
-    private string _connectButtonText = "Connect";
-    public string ConnectButtonText { get => _connectButtonText; private set => Set(ref _connectButtonText, value); }
-
-    private bool _showRetry;
-    public bool ShowRetry { get => _showRetry; private set => Set(ref _showRetry, value); }
 
     public string VersionText => $"v{Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "dev"}";
 
@@ -77,11 +94,7 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
     public DeviceItem? SelectedDevice
     {
         get => _selectedDevice;
-        set
-        {
-            if (value is not null && _selectedDevice is not null && _selectedDevice.Id == value.Id) return;
-            if (Set(ref _selectedDevice, value)) _forgetCommand.RaiseCanExecuteChanged();
-        }
+        set { if (Set(ref _selectedDevice, value)) RaiseCommandStates(); }
     }
 
     public System.Collections.ObjectModel.ObservableCollection<OutputItem> Outputs { get; } = new();
@@ -100,6 +113,7 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
 
     // ------------------------------------------------------------------ volumes (0..100)
 
+    /// <summary>Android volume — the single slider in the settings view (per user decision).</summary>
     private int _androidVolumePct = 100;
     public int AndroidVolumePct
     {
@@ -107,13 +121,23 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
         set { if (Set(ref _androidVolumePct, Math.Clamp(value, 0, 100))) _service.SetAndroidVolume(value / 100.0); }
     }
 
+    /// <summary>
+    /// Windows (endpoint) volume — backend-only after the redesign; still persisted/applied.
+    /// Write-through happens only on user actions, never on mirrored refreshes: writing the
+    /// mirrored value back could jump the real volume to 100% if an endpoint read ever failed.
+    /// </summary>
     private int _windowsVolumePct = 100;
     public int WindowsVolumePct
     {
         get => _windowsVolumePct;
-        set { if (Set(ref _windowsVolumePct, Math.Clamp(value, 0, 100))) _service.SetWindowsVolume(value / 100.0); }
+        set
+        {
+            if (!Set(ref _windowsVolumePct, Math.Clamp(value, 0, 100))) return;
+            if (!_refreshing) _service.SetWindowsVolume(value / 100.0);
+        }
     }
 
+    /// <summary>Master volume — backend-only after the redesign; still persisted/applied.</summary>
     private int _masterVolumePct = 100;
     public int MasterVolumePct
     {
@@ -121,105 +145,46 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
         set { if (Set(ref _masterVolumePct, Math.Clamp(value, 0, 100))) _service.SetMasterVolume(value / 100.0); }
     }
 
-    /// <summary>Set by the main window while the user is dragging/focusing the Windows slider.</summary>
-    public bool IsWindowsVolumeSliderActive { get; set; }
-
-    // ------------------------------------------------------------------ settings (write-through)
+    // ------------------------------------------------------------------ legacy settings properties
+    // (The redesigned settings view shows only the Android slider + output selector, per the
+    //  brief. These remain wired to the service for future use / diagnostics and are harmless.)
 
     private bool _startWithWindows;
-    public bool StartWithWindows
-    {
-        get => _startWithWindows;
-        set
-        {
-            if (!Set(ref _startWithWindows, value) || _refreshing) return;
-            _service.Startup.SetEnabled(value, Environment.ProcessPath ?? "AudioBridge.exe", _service.Settings.StartMinimized);
-            _service.Store.Update(s => s.StartWithWindows = value);
-            SettingsStatus = value ? "AudioBridge will start with Windows." : "Start with Windows disabled.";
-        }
-    }
+    public bool StartWithWindows { get => _startWithWindows; set { if (Set(ref _startWithWindows, value) && !_refreshing) { _service.Startup.SetEnabled(value, Environment.ProcessPath ?? "AudioBridge.exe", _service.Settings.StartMinimized); _service.Store.Update(s => s.StartWithWindows = value); } } }
 
     private bool _startMinimized;
-    public bool StartMinimized
-    {
-        get => _startMinimized;
-        set { if (!Set(ref _startMinimized, value) || _refreshing) return; _service.Store.Update(s => s.StartMinimized = value); }
-    }
+    public bool StartMinimized { get => _startMinimized; set { if (Set(ref _startMinimized, value) && !_refreshing) _service.Store.Update(s => s.StartMinimized = value); } }
 
     private bool _openBluetoothOnStartup;
-    public bool OpenBluetoothOnStartup
-    {
-        get => _openBluetoothOnStartup;
-        set { if (!Set(ref _openBluetoothOnStartup, value) || _refreshing) return; _service.Store.Update(s => s.OpenBluetoothOnStartup = value); }
-    }
+    public bool OpenBluetoothOnStartup { get => _openBluetoothOnStartup; set { if (Set(ref _openBluetoothOnStartup, value) && !_refreshing) _service.Store.Update(s => s.OpenBluetoothOnStartup = value); } }
 
     private bool _autoReconnect = true;
-    public bool AutoReconnect
-    {
-        get => _autoReconnect;
-        set { if (!Set(ref _autoReconnect, value) || _refreshing) return; _service.Store.Update(s => s.AutoReconnect = value); }
-    }
+    public bool AutoReconnect { get => _autoReconnect; set { if (Set(ref _autoReconnect, value) && !_refreshing) _service.Store.Update(s => s.AutoReconnect = value); } }
 
     private int _reconnectDelaySeconds = 5;
-    public int ReconnectDelaySeconds
-    {
-        get => _reconnectDelaySeconds;
-        set { if (!Set(ref _reconnectDelaySeconds, value) || _refreshing) return; _service.Store.Update(s => s.ReconnectDelaySeconds = value); }
-    }
+    public int ReconnectDelaySeconds { get => _reconnectDelaySeconds; set { if (Set(ref _reconnectDelaySeconds, value) && !_refreshing) _service.Store.Update(s => s.ReconnectDelaySeconds = value); } }
 
     private bool _restoreOutputDevice = true;
-    public bool RestoreOutputDevice
-    {
-        get => _restoreOutputDevice;
-        set
-        {
-            if (!Set(ref _restoreOutputDevice, value) || _refreshing) return;
-            _service.Store.Update(s => s.RestoreOutputDevice = value);
-            _service.SetRestoreOutputDevice(value);
-        }
-    }
+    public bool RestoreOutputDevice { get => _restoreOutputDevice; set { if (Set(ref _restoreOutputDevice, value) && !_refreshing) { _service.Store.Update(s => s.RestoreOutputDevice = value); _service.SetRestoreOutputDevice(value); } } }
 
     public string[] ThemeOptions { get; } = { "System", "Light", "Dark" };
 
     private string _themeName = "System";
-    public string ThemeName
-    {
-        get => _themeName;
-        set
-        {
-            if (!Set(ref _themeName, value) || _refreshing) return;
-            var theme = Enum.TryParse<AppTheme>(value, out var parsed) ? parsed : AppTheme.System;
-            _service.Store.Update(s => s.Theme = theme);
-            ThemeManager.Apply(theme);
-        }
-    }
+    public string ThemeName { get => _themeName; set { if (Set(ref _themeName, value) && !_refreshing) { var theme = Enum.TryParse<AppTheme>(value, out var parsed) ? parsed : AppTheme.System; _service.Store.Update(s => s.Theme = theme); ThemeManager.Apply(theme); } } }
 
     private bool _notificationsEnabled = true;
-    public bool NotificationsEnabled
-    {
-        get => _notificationsEnabled;
-        set { if (!Set(ref _notificationsEnabled, value) || _refreshing) return; _service.Store.Update(s => s.NotificationsEnabled = value); }
-    }
+    public bool NotificationsEnabled { get => _notificationsEnabled; set { if (Set(ref _notificationsEnabled, value) && !_refreshing) _service.Store.Update(s => s.NotificationsEnabled = value); } }
 
     private bool _loggingEnabled = true;
-    public bool LoggingEnabled
-    {
-        get => _loggingEnabled;
-        set
-        {
-            if (!Set(ref _loggingEnabled, value) || _refreshing) return;
-            _service.Store.Update(s => s.LoggingEnabled = value);
-            SettingsStatus = "Logging changes apply after restarting AudioBridge.";
-        }
-    }
+    public bool LoggingEnabled { get => _loggingEnabled; set { if (Set(ref _loggingEnabled, value) && !_refreshing) _service.Store.Update(s => s.LoggingEnabled = value); } }
 
     private string _settingsStatus = string.Empty;
     public string SettingsStatus { get => _settingsStatus; private set => Set(ref _settingsStatus, value); }
 
     // ------------------------------------------------------------------ commands
 
-    public ICommand ConnectCommand => _connectCommand;
-    public ICommand RetryCommand => _retryCommand;
+    public ICommand ToggleBluetoothCommand => _toggleBluetoothCommand;
+    public ICommand DisconnectDeviceCommand => _disconnectDeviceCommand;
     public ICommand OpenBluetoothCommand { get; }
     public ICommand ForgetCommand => _forgetCommand;
     public ICommand ResetSettingsCommand { get; }
@@ -230,13 +195,11 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
         _service = service;
         _log = log;
 
-        _connectCommand = new RelayCommand(_ =>
-        {
-            if (_service.IsPhoneConnected) _service.Disconnect();
-            else if (SelectedDevice is { } device) _service.Connect(device.Id);
-        }, _ => _service.IsEnabled && (_service.IsPhoneConnected || SelectedDevice is not null));
+        _toggleBluetoothCommand = new RelayCommand(_ => _service.SetEnabled(!_service.IsEnabled));
 
-        _retryCommand = new RelayCommand(_ => _service.Retry());
+        _disconnectDeviceCommand = new RelayCommand(_ => _service.Disconnect(),
+            _ => _service.IsPhoneConnected);
+
         _forgetCommand = new RelayCommand(_ =>
         {
             if (SelectedDevice is { } device) _ = ForgetAsync(device.Id);
@@ -267,6 +230,15 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
         await _service.ForgetAsync(deviceId);
     }
 
+    /// <summary>User picked a device in the dropdown: select it and connect (existing Connect API).</summary>
+    public void UserSelectDevice(DeviceItem? device)
+    {
+        SelectedDevice = device;
+        if (_service.IsEnabled && device is not null)
+            _service.Connect(device.Id);
+        RaiseCommandStates();
+    }
+
     private void OnServiceStatusChanged()
     {
         var dispatcher = Application.Current?.Dispatcher;
@@ -283,10 +255,17 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
         try
         {
             BluetoothStateText = s.BluetoothState;
-            AppStateText = s.IsEnabled ? "Active" : "Disabled";
+            IsBridgeEnabled = s.IsEnabled;
             IsPhoneConnected = s.IsPhoneConnected;
-            PhoneStateText = s.IsPhoneConnected ? (s.ConnectedDeviceName ?? "Connected") : "Not connected";
             StatusMessage = s.StatusMessage ?? string.Empty;
+            CompactStatus = IsImportantStatus(s.Phase, StatusMessage) ? StatusMessage : string.Empty;
+            BluetoothToolTip = BuildBluetoothToolTip();
+            BluetoothIconKey = s.IsEnabled ? "ThemeAccent" : "ThemeTextPrimary";
+            DeviceToolTip = s.IsPhoneConnected
+                ? $"Connected — {s.ConnectedDeviceName ?? "phone"}"
+                : SelectedDevice is not null
+                    ? $"{SelectedDevice.Name} — select to connect"
+                    : "No device paired yet — pair your phone in Windows Bluetooth settings";
             StatusBrushKey = s.Phase switch
             {
                 BridgePhase.Connected => "ThemeStatusConnected",
@@ -294,14 +273,11 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
                 BridgePhase.GivingUp => "ThemeStatusError",
                 _ => "ThemeStatusIdle",
             };
-            ConnectButtonText = s.IsPhoneConnected ? "Disconnect" : "Connect";
-            ShowRetry = s.Phase is BridgePhase.GivingUp or BridgePhase.ManualOff or BridgePhase.Backoff;
 
             SyncDevices(s);
             SyncOutputs(s);
 
-            if (!IsWindowsVolumeSliderActive)
-                WindowsVolumePct = (int)Math.Round(s.WindowsVolume * 100);
+            WindowsVolumePct = (int)Math.Round(s.WindowsVolume * 100);
             AndroidVolumePct = (int)Math.Round(s.AndroidVolume * 100);
             MasterVolumePct = (int)Math.Round(s.MasterVolume * 100);
 
@@ -321,8 +297,34 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
             _refreshing = false;
         }
 
-        _connectCommand.RaiseCanExecuteChanged();
-        _forgetCommand.RaiseCanExecuteChanged();
+        RaiseCommandStates();
+    }
+
+    private static bool IsImportantStatus(BridgePhase phase, string message)
+    {
+        if (phase is BridgePhase.GivingUp or BridgePhase.Backoff) return true;
+        if (string.IsNullOrWhiteSpace(message)) return false;
+
+        string[] hints =
+        {
+            "fail", "could not", "lost", "did not appear", "disconnected",
+            "fell back", "no output", "underrun",
+        };
+        return hints.Any(h => message.Contains(h, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private string BuildBluetoothToolTip()
+    {
+        var radio = _service.BluetoothState;
+        if (!string.Equals(radio, "On", StringComparison.OrdinalIgnoreCase))
+            return $"Windows Bluetooth is {radio.ToLowerInvariant()} — turn it on to use AudioBridge.";
+
+        if (!_service.IsEnabled)
+            return "AudioBridge is disabled — click to enable it (auto-reconnects your last phone).";
+
+        return _service.IsPhoneConnected
+            ? $"Connected to {_service.ConnectedDeviceName ?? "phone"} — click to disable AudioBridge."
+            : "AudioBridge is active — pick a device to connect. Click to disable.";
     }
 
     private void SyncDevices(BridgeService s)
@@ -363,7 +365,7 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
 
     private void SetSelectedOutputFromEngine(OutputItem? item)
     {
-        if (Set(ref _selectedOutputItem, item)) { /* binding updates the combo; no service call needed */ }
+        Set(ref _selectedOutputItem, item);
     }
 
     // ------------------------------------------------------------------ settings actions
@@ -392,6 +394,12 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
         {
             SettingsStatus = $"Could not copy diagnostics: {ex.Message}";
         }
+    }
+
+    private void RaiseCommandStates()
+    {
+        _disconnectDeviceCommand.RaiseCanExecuteChanged();
+        _forgetCommand.RaiseCanExecuteChanged();
     }
 
     // ------------------------------------------------------------------ INotifyPropertyChanged
