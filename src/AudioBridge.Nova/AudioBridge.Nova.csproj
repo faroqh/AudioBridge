@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>AudioBridge.Nova</RootNamespace>
+    <AssemblyName>AudioBridgeNova</AssemblyName>
+    <ApplicationIcon>..\..\assets\AudioBridge.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Description>AudioBridge Nova - the alternate, fully redesigned AudioBridge interface.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AudioBridge.Service\AudioBridge.Service.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Icons ship beside the exe (tray uses the .ico, the window uses the .png). -->
+    <None Include="..\..\assets\AudioBridge.ico">
+      <Link>assets\AudioBridge.ico</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\..\assets\AudioBridge.png">
+      <Link>assets\AudioBridge.png</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
