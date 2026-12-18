@@ -40,11 +40,20 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // --- Single instance: a second launch just asks the running one to show up. ---
+        var exitRequested = e.Args.Contains("--exit", StringComparer.OrdinalIgnoreCase);
+
+        // --- Single instance: a second launch either shows the window or asks the
+        //     running instance to exit gracefully (used by the installer/uninstaller). ---
         _instanceMutex = new Mutex(true, MutexName, out var createdNew);
         if (!createdNew)
         {
-            TrySignalRunningInstance();
+            TrySignalRunningInstance(exitRequested ? "EXIT" : "SHOW");
+            if (exitRequested) WaitForRunningInstanceToExit();
+            Environment.Exit(0);
+        }
+        if (exitRequested)
+        {
+            try { _instanceMutex.ReleaseMutex(); _instanceMutex.Dispose(); } catch { }
             Environment.Exit(0);
         }
 
@@ -230,19 +239,41 @@ public partial class App : Application
             _service?.OnResume();
     }
 
-    private static void TrySignalRunningInstance()
+    private static void TrySignalRunningInstance(string message)
     {
         try
         {
             using var client = new NamedPipeClientStream(".", PipeName, PipeDirection.Out);
             client.Connect(1500);
-            var payload = Encoding.UTF8.GetBytes("SHOW");
+            var payload = Encoding.UTF8.GetBytes(message);
             client.Write(payload, 0, payload.Length);
             client.Flush();
         }
         catch
         {
             // The first instance may be busy; exiting quietly is still correct.
+        }
+    }
+
+    /// <summary>Waits briefly for a running instance to release its mutex after an EXIT request.</summary>
+    private static void WaitForRunningInstanceToExit()
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(3);
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                using var existing = Mutex.OpenExisting(MutexName);
+            }
+            catch (WaitHandleCannotBeOpenedException)
+            {
+                return;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return;
+            }
+            Thread.Sleep(100);
         }
     }
 
@@ -259,8 +290,11 @@ public partial class App : Application
 
                 var buffer = new byte[16];
                 var read = await server.ReadAsync(buffer, 0, buffer.Length, token);
-                if (read > 0 && Encoding.UTF8.GetString(buffer, 0, read) == "SHOW")
+                var message = read > 0 ? Encoding.UTF8.GetString(buffer, 0, read) : string.Empty;
+                if (message == "SHOW")
                     Current?.Dispatcher.BeginInvoke(new Action(ShowMainWindowPublic));
+                else if (message == "EXIT")
+                    Current?.Dispatcher.BeginInvoke(new Action(ExitApplication));
             }
             catch (OperationCanceledException)
             {

@@ -11,7 +11,7 @@ try {
     dotnet clean AudioBridge.sln --nologo | Out-Null
 
     Get-ChildItem -Path $root -Recurse -Directory -Include bin, obj |
-        Where-Object { $_.FullName -notmatch '\\build\\tools\\' } |
+        Where-Object { $_.FullName -notmatch '\\AI_UI\\node_modules\\' } |
         Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
     $artifacts = Join-Path $root "artifacts"
