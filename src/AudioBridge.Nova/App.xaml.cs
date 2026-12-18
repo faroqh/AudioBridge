@@ -90,15 +90,8 @@ public partial class App : Application
 
         // --- Tray: Open / Enable-Disable / Reconnect / Exit (and nothing else) ---
         _tray = new TrayIcon(hwnd, _trayIconHandle);
+        _tray.MenuRequested += point => Dispatcher.BeginInvoke(() => ShowTrayMenu(point));
         _tray.OpenRequested += ShowMainWindow;
-        _tray.ToggleRequested += () =>
-        {
-            _service!.SetEnabled(!_service.IsEnabled);
-            _tray!.UpdateToggleLabel(_service.IsEnabled);
-        };
-        _tray.ReconnectRequested += () => _service!.Retry();
-        _tray.ExitRequested += ExitApplication;
-        _tray.UpdateToggleLabel(_service.IsEnabled);
 
         _notifier.Balloon = (title, message, flags) =>
             Dispatcher.BeginInvoke(() => _tray?.Balloon(title, message, flags));
@@ -134,6 +127,60 @@ public partial class App : Application
 
     /// <summary>Hide the window to the tray (the window's X button). The bridge keeps running.</summary>
     public void MinimizeToTray() => _mainWindow?.Hide();
+
+    // ------------------------------------------------------------------ custom tray menu
+
+    private TrayMenuWindow? _trayMenu;
+
+    /// <summary>
+    /// Shows Nova's custom tray menu next to the cursor (physical pixels converted to DIPs
+    /// with the main window's DPI, so it lands correctly on scaled displays).
+    /// </summary>
+    private void ShowTrayMenu(System.Windows.Point physical)
+    {
+        if (_trayMenu is not null)
+        {
+            try { _trayMenu.Close(); } catch { }
+            _trayMenu = null;
+        }
+
+        if (_mainWindow is null) return;
+
+        var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(_mainWindow);
+        var pos = new System.Windows.Point(physical.X / dpi.DpiScaleX, physical.Y / dpi.DpiScaleY);
+
+        var menu = new TrayMenuWindow(_service?.IsEnabled ?? false) { Opacity = 0 };
+        menu.OpenRequested += () => { CloseTrayMenu(); ShowMainWindow(); };
+        menu.ToggleRequested += () =>
+        {
+            CloseTrayMenu();
+            _service!.SetEnabled(!_service.IsEnabled);
+            _tray!.UpdateToggleLabel(_service.IsEnabled);
+        };
+        menu.ReconnectRequested += () => { CloseTrayMenu(); _service!.Retry(); };
+        menu.ExitRequested += () => { CloseTrayMenu(); ExitApplication(); };
+        menu.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_trayMenu, menu)) _trayMenu = null;
+        };
+
+        _trayMenu = menu;
+        menu.Show();
+        menu.UpdateLayout();
+
+        var work = SystemParameters.WorkArea;
+        menu.Left = Math.Max(work.Left + 4, Math.Min(pos.X - menu.ActualWidth + 14, work.Right - menu.ActualWidth - 4));
+        menu.Top = pos.Y - menu.ActualHeight - 6;
+        if (menu.Top < work.Top + 4) menu.Top = pos.Y + 6;
+        menu.Opacity = 1;
+        menu.Activate();
+    }
+
+    private void CloseTrayMenu()
+    {
+        try { _trayMenu?.Close(); } catch { }
+        _trayMenu = null;
+    }
 
     private void OnMainWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {

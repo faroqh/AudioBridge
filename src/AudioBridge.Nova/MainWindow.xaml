@@ -55,13 +55,26 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Popup rows (theme picker). -->
-        <Style x:Key="OptionRow" TargetType="Border">
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Padding" Value="10,8" />
-            <Setter Property="Margin" Value="0,1" />
+        <!-- Popup rows (theme picker): Buttons so clicks always fire (mouse-up must not
+             be swallowed by window dragging). -->
+        <Style x:Key="OptionRow" TargetType="Button">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="8" Background="Transparent"
+                                Padding="10,8" Margin="0,1">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource ThemeItemHover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
@@ -70,6 +83,7 @@
       owns that look; Nova paints its own), 16 px corners, everything on one screen.
     -->
     <Border x:Name="RootBorder" CornerRadius="16" ClipToBounds="True"
+            BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
             Background="{DynamicResource ThemeWindowBg}">
         <Grid x:Name="RootGrid">
 
@@ -314,7 +328,7 @@
                     Width="220" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top">
                 <StackPanel Margin="0,0,0,4">
                     <TextBlock Text="APPEARANCE" Style="{StaticResource SmallLabel}" Margin="15,12,0,6" />
-                    <Border Style="{StaticResource OptionRow}" MouseLeftButtonUp="ThemeOption_Click" Tag="System">
+                    <Button Style="{StaticResource OptionRow}" Click="ThemeOption_Click" Tag="System">
                         <Grid>
                             <TextBlock Text="System" Foreground="{DynamicResource ThemeTextPrimary}" FontSize="13" />
                             <Path Data="m5 12 4 4L19 6" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -322,8 +336,8 @@
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Visibility="{Binding ThemeName, Converter={StaticResource ThemeMatch}, ConverterParameter=System}" />
                         </Grid>
-                    </Border>
-                    <Border Style="{StaticResource OptionRow}" MouseLeftButtonUp="ThemeOption_Click" Tag="Light">
+                    </Button>
+                    <Button Style="{StaticResource OptionRow}" Click="ThemeOption_Click" Tag="Light">
                         <Grid>
                             <TextBlock Text="Light" Foreground="{DynamicResource ThemeTextPrimary}" FontSize="13" />
                             <Path Data="m5 12 4 4L19 6" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -331,8 +345,8 @@
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Visibility="{Binding ThemeName, Converter={StaticResource ThemeMatch}, ConverterParameter=Light}" />
                         </Grid>
-                    </Border>
-                    <Border Style="{StaticResource OptionRow}" MouseLeftButtonUp="ThemeOption_Click" Tag="Dark">
+                    </Button>
+                    <Button Style="{StaticResource OptionRow}" Click="ThemeOption_Click" Tag="Dark">
                         <Grid>
                             <TextBlock Text="Dark" Foreground="{DynamicResource ThemeTextPrimary}" FontSize="13" />
                             <Path Data="m5 12 4 4L19 6" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -340,7 +354,7 @@
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Visibility="{Binding ThemeName, Converter={StaticResource ThemeMatch}, ConverterParameter=Dark}" />
                         </Grid>
-                    </Border>
+                    </Button>
                 </StackPanel>
             </Border>
 
@@ -348,16 +362,16 @@
                     Width="300" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top">
                 <StackPanel Margin="10,6,10,10">
                     <TextBlock Text="MORE" Style="{StaticResource SmallLabel}" Margin="5,6,0,6" />
-                    <CheckBox Style="{StaticResource SwitchToggle}" Content="Start with Windows"
-                              Margin="5,4,0,4" IsChecked="{Binding StartWithWindows}" />
-                    <CheckBox Style="{StaticResource SwitchToggle}" Content="Start minimized"
-                              Margin="5,4,0,4" IsChecked="{Binding StartMinimized}" />
-                    <CheckBox Style="{StaticResource SwitchToggle}" Content="Auto-reconnect"
-                              Margin="5,4,0,4" IsChecked="{Binding AutoReconnect}" />
-                    <CheckBox Style="{StaticResource SwitchToggle}" Content="Notifications"
-                              Margin="5,4,0,4" IsChecked="{Binding NotificationsEnabled}" />
-                    <CheckBox Style="{StaticResource SwitchToggle}" Content="Logging"
-                              Margin="5,4,0,4" IsChecked="{Binding LoggingEnabled}" />
+                    <CheckBox Style="{StaticResource SettingRow}" Content="Start with Windows"
+                              IsChecked="{Binding StartWithWindows}" />
+                    <CheckBox Style="{StaticResource SettingRow}" Content="Start minimized"
+                              IsChecked="{Binding StartMinimized}" />
+                    <CheckBox Style="{StaticResource SettingRow}" Content="Auto-reconnect"
+                              IsChecked="{Binding AutoReconnect}" />
+                    <CheckBox Style="{StaticResource SettingRow}" Content="Notifications"
+                              IsChecked="{Binding NotificationsEnabled}" />
+                    <CheckBox Style="{StaticResource SettingRow}" Content="Logging"
+                              IsChecked="{Binding LoggingEnabled}" />
                     <Border Height="1" Background="{DynamicResource ThemeLine}" Margin="5,8,5,6" />
                     <Button Style="{StaticResource LinkButton}" Content="Open Bluetooth settings"
                             Command="{Binding OpenBluetoothCommand}" />

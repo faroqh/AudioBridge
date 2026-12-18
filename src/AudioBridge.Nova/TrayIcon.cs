@@ -60,9 +60,8 @@ internal sealed class TrayIcon : IDisposable
     private string _toggleItemLabel = "Disable AudioBridge Nova";
 
     public event Action? OpenRequested;
-    public event Action? ToggleRequested;
-    public event Action? ReconnectRequested;
-    public event Action? ExitRequested;
+
+    // Toggle/Reconnect/Exit are carried by the custom TrayMenuWindow (MenuRequested).
 
     public TrayIcon(IntPtr hwnd, IntPtr hIcon)
     {
@@ -125,7 +124,9 @@ internal sealed class TrayIcon : IDisposable
 
             case WmRButtonUp:
             case WmContextmenu:
-                ShowContextMenu();
+                // Nova shows its own WPF menu (custom design) instead of the native one.
+                if (GetCursorPos(out var point))
+                    MenuRequested?.Invoke(new System.Windows.Point(point.X, point.Y));
                 handled = true;
                 break;
         }
@@ -133,35 +134,8 @@ internal sealed class TrayIcon : IDisposable
         return IntPtr.Zero;
     }
 
-    private void ShowContextMenu()
-    {
-        var menu = CreatePopupMenu();
-        if (menu == IntPtr.Zero) return;
-
-        try
-        {
-            AppendMenuW(menu, MF_STRING, MenuOpen, "Open");
-            AppendMenuW(menu, MF_STRING, MenuToggle, _toggleItemLabel);
-            AppendMenuW(menu, MF_STRING, MenuReconnect, "Reconnect");
-            AppendMenuW(menu, MF_SEPARATOR, IntPtr.Zero, null);
-            AppendMenuW(menu, MF_STRING, MenuExit, "Exit");
-
-            if (!GetCursorPos(out var point)) return;
-
-            var command = TrackPopupMenuEx(menu, TpmRetrunCmd | TpmRightButton, point.X, point.Y, _hwnd, IntPtr.Zero);
-            switch (command)
-            {
-                case MenuOpen: OpenRequested?.Invoke(); break;
-                case MenuToggle: ToggleRequested?.Invoke(); break;
-                case MenuReconnect: ReconnectRequested?.Invoke(); break;
-                case MenuExit: ExitRequested?.Invoke(); break;
-            }
-        }
-        finally
-        {
-            DestroyMenu(menu);
-        }
-    }
+    /// <summary>Raised on tray right-click with the cursor position (physical pixels).</summary>
+    public event Action<System.Windows.Point>? MenuRequested;
 
     /// <summary>Keeps the toggle menu item label in sync with the enabled state.</summary>
     public void UpdateToggleLabel(bool enabled)

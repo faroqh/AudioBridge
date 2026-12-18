@@ -28,6 +28,11 @@ public partial class MainWindow : Window
         _reducedMotion = DetectReducedMotion();
         RootBorder.MouseLeftButtonDown += Root_MouseLeftButtonDown;
 
+        // Rounded clip: WPF's Border clips children to its rectangle, not its rounded
+        // corners - without this the aurora glows bleed into the window's corner area.
+        SizeChanged += (_, _) => ApplyRoundedClip();
+        Loaded += (_, _) => ApplyRoundedClip();
+
         // Slow orbit of the dashed "connecting" ring.
         var spin = new RotateTransform();
         RingSpin.RenderTransform = spin;
@@ -58,6 +63,14 @@ public partial class MainWindow : Window
 
     private void MinimizeButton_Click(object sender, RoutedEventArgs e)
         => (Application.Current as App)?.MinimizeToTray();
+
+    /// <summary>Clips the whole visual tree to the window's rounded outline.</summary>
+    private void ApplyRoundedClip()
+    {
+        if (RootGrid.ActualWidth <= 0 || RootGrid.ActualHeight <= 0) return;
+        RootGrid.Clip = new RectangleGeometry(
+            new Rect(0, 0, RootGrid.ActualWidth, RootGrid.ActualHeight), 16, 16);
+    }
 
     // ------------------------------------------------------------------ popup geometry
 
@@ -125,13 +138,12 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ThemeOption_Click(object sender, MouseButtonEventArgs e)
+    private void ThemeOption_Click(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: string tag })
         {
             _viewModel.ThemeName = tag;
             CloseAllPopups();
-            e.Handled = true;
         }
     }
 
