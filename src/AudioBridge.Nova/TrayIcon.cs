@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using AudioBridge.Service;
@@ -16,18 +16,12 @@ internal sealed class TrayNotifier : INotifier
 }
 
 /// <summary>
-/// Win32 notification-area (system tray) icon: Shell_NotifyIcon with a right-click
-/// context menu (Open / Enable-Disable AudioBridge / Reconnect / Exit - and nothing
-/// else, per spec) and native balloon notifications. Pure P/Invoke, no dependencies.
+/// Win32 notification-area (system tray) icon: Shell_NotifyIcon with balloon
+/// notifications and click events (left click opens the window, right click asks for
+/// Nova's custom tray menu). Pure P/Invoke, no dependencies.
 /// </summary>
 internal sealed class TrayIcon : IDisposable
 {
-    // Context-menu command IDs.
-    private const int MenuOpen = 10;
-    private const int MenuToggle = 11;
-    private const int MenuReconnect = 12;
-    private const int MenuExit = 13;
-
     private const uint NimAdd = 0;
     private const uint NimModify = 1;
     private const uint NimDelete = 2;
@@ -57,7 +51,6 @@ internal sealed class TrayIcon : IDisposable
     private readonly HwndSource _source;
     private readonly uint _iconId = 1;
     private bool _disposed;
-    private string _toggleItemLabel = "Disable AudioBridge Nova";
 
     public event Action? OpenRequested;
 
@@ -137,12 +130,6 @@ internal sealed class TrayIcon : IDisposable
     /// <summary>Raised on tray right-click with the cursor position (physical pixels).</summary>
     public event Action<System.Windows.Point>? MenuRequested;
 
-    /// <summary>Keeps the toggle menu item label in sync with the enabled state.</summary>
-    public void UpdateToggleLabel(bool enabled)
-    {
-        _toggleItemLabel = enabled ? "Disable AudioBridge Nova" : "Enable AudioBridge Nova";
-    }
-
     /// <summary>Shows a native balloon (toast on Windows 10/11).</summary>
     public void Balloon(string title, string message, uint infoFlags)
     {
@@ -157,7 +144,7 @@ internal sealed class TrayIcon : IDisposable
     }
 
     private static string Truncate(string value, int max) =>
-        value.Length <= max ? value : value[..(max - 1)] + "â€¦";
+        value.Length <= max ? value : value[..(max - 1)] + "…";
 
     public void Dispose()
     {
@@ -224,18 +211,6 @@ internal sealed class TrayIcon : IDisposable
 
     [DllImport("user32.dll")]
     private static extern IntPtr LoadIconW(IntPtr hInstance, IntPtr lpIconName);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr CreatePopupMenu();
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool AppendMenuW(IntPtr hMenu, uint uFlags, IntPtr uIDNewItem, string? lpNewItem);
-
-    [DllImport("user32.dll")]
-    private static extern bool DestroyMenu(IntPtr hMenu);
-
-    [DllImport("user32.dll")]
-    private static extern int TrackPopupMenuEx(IntPtr hMenu, uint uFlags, int x, int y, IntPtr hWnd, IntPtr lpmtp);
 
     [DllImport("user32.dll")]
     private static extern bool GetCursorPos(out POINT lpPoint);

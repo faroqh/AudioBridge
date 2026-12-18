@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Windows;
@@ -141,7 +141,7 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
 
     // ------------------------------------------------------------------ volumes (0..100)
 
-    /// <summary>Android volume â€” the single slider in the settings view (per user decision).</summary>
+    /// <summary>Android volume — the single slider in the settings view (per user decision).</summary>
     private int _androidVolumePct = 100;
     public int AndroidVolumePct
     {
@@ -150,7 +150,7 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
     }
 
     /// <summary>
-    /// Windows (endpoint) volume â€” backend-only after the redesign; still persisted/applied.
+    /// Windows (endpoint) volume — backend-only after the redesign; still persisted/applied.
     /// Write-through happens only on user actions, never on mirrored refreshes: writing the
     /// mirrored value back could jump the real volume to 100% if an endpoint read ever failed.
     /// </summary>
@@ -165,7 +165,7 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    /// <summary>Master volume â€” backend-only after the redesign; still persisted/applied.</summary>
+    /// <summary>Master volume — backend-only after the redesign; still persisted/applied.</summary>
     private int _masterVolumePct = 100;
     public int MasterVolumePct
     {
@@ -232,7 +232,7 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
     /// already the selected one.</summary>
     public ICommand ConnectSelectedCommand { get; }
 
-    /// <summary>Toggles the SYSTEM Bluetooth radio (Windows.Devices.Radios) â€” the
+    /// <summary>Toggles the SYSTEM Bluetooth radio (Windows.Devices.Radios) — the
     /// behavior requested for the main-window Bluetooth button (2026-12-18).</summary>
     public ICommand ToggleRadioCommand => _toggleRadioCommand;
     public ICommand DisconnectDeviceCommand => _disconnectDeviceCommand;
@@ -336,10 +336,10 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
                 ? "Follows the default playback device in Windows."
                 : "Routes phone audio to this playback device.";
             DeviceToolTip = s.IsPhoneConnected
-                ? $"Connected â€” {s.ConnectedDeviceName ?? "phone"}"
+                ? $"Connected — {s.ConnectedDeviceName ?? "phone"}"
                 : SelectedDevice is not null
-                    ? $"{SelectedDevice.Name} â€” select to connect"
-                    : "No device paired yet â€” pair your phone in Windows Bluetooth settings";
+                    ? $"{SelectedDevice.Name} — select to connect"
+                    : "No device paired yet — pair your phone in Windows Bluetooth settings";
             StatusBrushKey = s.Phase switch
             {
                 BridgePhase.Connected => "ThemeStatusConnected",
@@ -391,14 +391,14 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
     {
         var radio = _service.BluetoothState;
         if (!string.Equals(radio, "On", StringComparison.OrdinalIgnoreCase))
-            return $"Windows Bluetooth is {radio.ToLowerInvariant()} â€” turn it on to use AudioBridge.";
+            return $"Windows Bluetooth is {radio.ToLowerInvariant()} — turn it on to use AudioBridge.";
 
         if (!_service.IsEnabled)
-            return "AudioBridge is disabled â€” click to enable it (auto-reconnects your last phone).";
+            return "AudioBridge is disabled — click to enable it (auto-reconnects your last phone).";
 
         return _service.IsPhoneConnected
-            ? $"Connected to {_service.ConnectedDeviceName ?? "phone"} â€” click to disable AudioBridge."
-            : "AudioBridge is active â€” pick a device to connect. Click to disable.";
+            ? $"Connected to {_service.ConnectedDeviceName ?? "phone"} — click to disable AudioBridge."
+            : "AudioBridge is active — pick a device to connect. Click to disable.";
     }
 
     private void SyncDevices(BridgeService s)

@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -9,6 +9,8 @@
     <ApplicationIcon>..\..\assets\AudioBridge.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Description>AudioBridge Nova - the alternate, fully redesigned AudioBridge interface.</Description>
+    <Product>AudioBridge Nova</Product>
+    <AssemblyTitle>AudioBridge Nova</AssemblyTitle>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,15 +18,18 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Icons ship beside the exe (tray uses the .ico, the window uses the .png). -->
-    <None Include="..\..\assets\AudioBridge.ico">
+    <!-- Icons ship beside the exe (tray uses the .ico, the window uses the .png).
+         Content (not None) so single-file publish copies them to the output/assets folder. -->
+    <Content Include="..\..\assets\AudioBridge.ico">
       <Link>assets\AudioBridge.ico</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="..\..\assets\AudioBridge.png">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\assets\AudioBridge.png">
       <Link>assets\AudioBridge.png</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

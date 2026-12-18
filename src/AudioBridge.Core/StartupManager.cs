@@ -26,24 +26,28 @@ public sealed class MemoryKeyValueStore : IKeyValueStore
 public sealed class RegistryKeyValueStore : IKeyValueStore
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "AudioBridge";
+    private readonly string _valueName;
+
+    /// <summary>Creates a per-user Run entry store. Apps pass their own value name so the
+    /// classic AudioBridge and AudioBridge Nova never overwrite each other's autostart.</summary>
+    public RegistryKeyValueStore(string valueName = "AudioBridge") => _valueName = valueName;
 
     public string? Get()
     {
         using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath);
-        return key?.GetValue(ValueName) as string;
+        return key?.GetValue(_valueName) as string;
     }
 
     public void Set(string value)
     {
         using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath);
-        key?.SetValue(ValueName, value, RegistryValueKind.String);
+        key?.SetValue(_valueName, value, RegistryValueKind.String);
     }
 
     public void Delete()
     {
         using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true);
-        key?.DeleteValue(ValueName, throwOnMissingValue: false);
+        key?.DeleteValue(_valueName, throwOnMissingValue: false);
     }
 }
 

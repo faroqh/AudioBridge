@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Derive version from tag
+        id: version
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+      - name: Build and test
+        shell: pwsh
+        run: |
+          dotnet build AudioBridge.sln -c Release --nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet test tests\AudioBridge.Tests\AudioBridge.Tests.csproj -c Release --no-build --nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package MSIs
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File build\package.ps1 -Version "${{ steps.version.outputs.version }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $files = @(
+            "artifacts\AudioBridgeNova-$version-win-x64-Setup.msi",
+            "artifacts\AudioBridge-$version-win-x64-Setup.msi"
+          )
+          foreach ($f in $files) { if (-not (Test-Path $f)) { throw "Missing artifact: $f" } }
+          $lines = foreach ($f in $files) {
+            $hash = (Get-FileHash $f -Algorithm SHA256).Hash
+            "$hash  $(Split-Path $f -Leaf)"
+          }
+          $lines | Set-Content artifacts\SHA256SUMS.txt -Encoding ascii
+          gh release create "${{ github.ref_name }}" @files artifacts\SHA256SUMS.txt `
+            --title "AudioBridge ${{ github.ref_name }}" `
+            --generate-notes

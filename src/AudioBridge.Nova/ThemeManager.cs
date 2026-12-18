@@ -1,5 +1,4 @@
-﻿using System.Windows;
-using System.Windows.Media;
+using System.Windows;
 using AudioBridge.Core;
 using Microsoft.Win32;
 
@@ -8,8 +7,7 @@ namespace AudioBridge.Nova;
 /// <summary>
 /// Applies the Light/Dark theme resource dictionary. "System" follows the Windows
 /// apps-light/dark personalization setting. Swapping the merged dictionary updates
-/// every DynamicResource-bound brush live. The accent brush is re-tinted with the
-/// user's Windows accent color (ColorizationColor, 0xAARRGGBB) after each theme change.
+/// every DynamicResource-bound brush live.
 /// </summary>
 internal static class ThemeManager
 {
@@ -35,29 +33,6 @@ internal static class ThemeManager
         {
             Source = new Uri($"Themes/{name}.xaml", UriKind.Relative),
         });
-
-        // NOTE: ApplyAccent() is intentionally NOT called â€” the AI_UI design uses a
-        // fixed brand accent (purple), not the Windows accent color.
-    }
-
-    /// <summary>Re-tints the ThemeAccent brush with the Windows accent color (best effort).</summary>
-    public static void ApplyAccent()
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            if ((int?)key?.GetValue("ColorizationColor") is int argb && argb != 0)
-            {
-                var color = Color.FromArgb(
-                    (byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
-                if (Application.Current?.Resources["ThemeAccent"] is SolidColorBrush brush)
-                    brush.Color = color;
-            }
-        }
-        catch
-        {
-            // Keep the theme's default accent.
-        }
     }
 
     private static bool IsWindowsDarkTheme()

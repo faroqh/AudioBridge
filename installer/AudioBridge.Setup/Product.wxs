@@ -12,7 +12,7 @@
 
   <Package Name="AudioBridge"
            Language="1033"
-           Version="0.1.0"
+           Version="1.0.0"
            Manufacturer="AudioBridge"
            UpgradeCode="5B2E7D41-8C3A-4F6B-9E12-7A4C0D8E5F31"
            Scope="perUser"
@@ -23,7 +23,10 @@
     <MediaTemplate EmbedCab="yes" />
 
     <StandardDirectory Id="LocalAppDataFolder">
-      <Directory Id="INSTALLFOLDER" Name="AudioBridge" />
+      <Directory Id="INSTALLFOLDER" Name="AudioBridge">
+        <!-- The app reads its icons from an "assets" subfolder beside the exe. -->
+        <Directory Id="AssetsFolder" Name="assets" />
+      </Directory>
     </StandardDirectory>
 
     <ComponentGroup Id="ProductFiles" Directory="INSTALLFOLDER">
@@ -33,8 +36,7 @@
         <RegistryValue Root="HKCU" Key="Software\AudioBridge" Name="Executable"
                        Type="integer" Value="1" KeyPath="yes" />
       </Component>
-      <Component Id="IconFiles" Guid="7D409F63-8E5C-4B8D-9A34-9C6E2F0A7B53">
-        <!-- Icons are static repo assets (not part of the single-file publish). -->
+      <Component Id="IconFiles" Directory="AssetsFolder" Guid="7D409F63-8E5C-4B8D-9A34-9C6E2F0A7B53">
         <File Id="File_Ico" Source="$(var.AssetsDir)\AudioBridge.ico" />
         <File Id="File_Png" Source="$(var.AssetsDir)\AudioBridge.png" />
         <RegistryValue Root="HKCU" Key="Software\AudioBridge" Name="Icons"

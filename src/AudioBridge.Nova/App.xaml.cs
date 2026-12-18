@@ -64,7 +64,8 @@ public partial class App : Application
             "AudioBridgeNova");
         var settings = new SettingsStore(novaDir);
         _log = settings.Current.LoggingEnabled ? new FileLogger("Nova", Path.Combine(novaDir, "logs")) : NullLogger.Instance;
-        _service = new BridgeService(settings, _log, _notifier);
+        _service = new BridgeService(settings, _log, _notifier,
+            new StartupManager(new RegistryKeyValueStore("AudioBridgeNova")));
 
         ThemeManager.Apply(settings.Current.Theme);
         settings.Changed += s => Dispatcher.BeginInvoke(() => ThemeManager.Apply(s.Theme));
@@ -155,7 +156,6 @@ public partial class App : Application
         {
             CloseTrayMenu();
             _service!.SetEnabled(!_service.IsEnabled);
-            _tray!.UpdateToggleLabel(_service.IsEnabled);
         };
         menu.ReconnectRequested += () => { CloseTrayMenu(); _service!.Retry(); };
         menu.ExitRequested += () => { CloseTrayMenu(); ExitApplication(); };

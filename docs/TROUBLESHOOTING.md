@@ -1,13 +1,16 @@
 # AudioBridge Troubleshooting
 
-First step for anything audio-related: **Settings → Copy diagnostics** (or run
-`AudioBridge.Probe`). The report contains status, settings, endpoint list and the log
-tail — it is purely local and safe to share.
+First step for anything audio-related: copy diagnostics (**Nova: More → Copy
+diagnostics**; **Classic: right-click the device dropdown → Copy diagnostics**) or run
+`AudioBridge.Probe`. The report contains status, settings, endpoint list and the log
+tail — it is purely local and safe to share. Logs live in `%LocalAppData%\AudioBridgeNova\logs`
+(Nova) or `%LocalAppData%\AudioBridge\logs` (Classic).
 
 ## Phone never appears in the device list
 
 - The list shows devices that support audio playback connections. Pair the phone first:
-  **Settings → Bluetooth & devices → Add device → Bluetooth**.
+  **Settings → Bluetooth & devices → Add device → Bluetooth** (Nova: **More → Open
+  Bluetooth settings**).
 - Turn the phone's Bluetooth on and keep it nearby; unpaired/out-of-range phones do not
   appear.
 - Adapter problems: Device Manager → Bluetooth → your adapter → uninstall device, then
@@ -24,14 +27,16 @@ tail — it is purely local and safe to share.
 - Check the log: `EnableAsync failed` means the sink could not be activated for the
   device; `OpenAsync failed/timed out` means the connection itself failed.
 
-## Connected but no audio
+## Connected but no audio / "audio sink endpoint did not appear"
 
-1. In AudioBridge press **Disconnect**, then **Connect** again (fixes the known
-   Windows 11 "first connect silent" quirk).
-2. Check the status line: if it says the sink endpoint did not appear, fully exit
-   AudioBridge, toggle Windows Bluetooth off/on, restart AudioBridge, reconnect.
-3. Verify the output device selection and that Windows volume (the slider in AudioBridge
-   = the device's real volume) is not muted/zero.
+Windows only exposes the A2DP capture endpoint while the phone is actually playing audio.
+
+1. Start playing music or a video on the phone, then press **Reconnect** (Nova/Classic:
+   tray menu → Reconnect, or toggle the bridge switch off and on).
+2. Check the status line: if it still says the sink endpoint did not appear, fully exit
+   the app, toggle Windows Bluetooth off/on, restart the app, reconnect.
+3. Verify the output device selection and that Windows volume for that output is not
+   muted/zero.
 4. Play something on the phone at a reasonable media volume (the phone's own volume
    applies, like a Bluetooth speaker).
 5. Re-pairing the phone is rarely needed; try it only if steps 1–4 fail.
@@ -41,9 +46,9 @@ tail — it is purely local and safe to share.
 Windows sometimes plays the A2DP stream itself in addition to the bridged copy.
 AudioBridge mutes that session automatically (best-effort). If doubling persists:
 
-- Settings → keep "Notifications" as-is; the log will show whether a session was muted
-  or reported as "not muted (policy: system/Bluetooth sessions only)".
 - Reconnect once (disconnect + connect) — suppression re-evaluates on each connect.
+- Check the log: it shows whether a session was muted or reported as "not muted
+  (policy: system/Bluetooth sessions only)".
 
 ## Audio dropouts / crackling
 
@@ -54,9 +59,8 @@ AudioBridge mutes that session automatically (best-effort). If doubling persists
 
 ## Output device disappeared / changed
 
-- AudioBridge falls back to the system default automatically (one notification).
-- With "Restore selected output when it reappears" enabled, the selected device is
-  restored when it comes back.
+- AudioBridge falls back to the system default automatically (one notification) and
+  restores the selected device when it returns (Classic setting).
 
 ## Reconnection keeps failing
 
@@ -65,16 +69,27 @@ AudioBridge mutes that session automatically (best-effort). If doubling persists
   then press **Reconnect** (tray menu or window button).
 - If Windows Bluetooth is off, AudioBridge waits; it never overrides your radio choice.
 
+## Both AudioBridge Classic and Nova are installed
+
+They are independent apps with separate settings, logs and executables, but they share
+the PC's single Bluetooth A2DP sink. Only one can hold the phone connection at a time;
+if the other shows ready/backoff, disable or exit it, or just use one app.
+
 ## Complete removal (beyond the uninstaller)
 
 ```powershell
-# 1) Uninstall
-msiexec /x "{product-code-from-Settings-Apps}" /qb   # or Settings → Apps → AudioBridge
+# 1) Uninstall (Settings → Apps, or from an elevated/plain prompt with the product code)
+msiexec /x "{product-code-from-Settings-Apps}" /qb
 
-# 2) Remove settings, logs and diagnostics (kept by default)
+# 2a) Remove Nova leftovers (settings, logs; kept by default)
+Remove-Item "$env:LOCALAPPDATA\AudioBridgeNova" -Recurse -Force
+
+# 2b) Remove Classic leftovers (settings, logs; kept by default)
 Remove-Item "$env:LOCALAPPDATA\AudioBridge" -Recurse -Force
 
-# 3) Remove start-with-Windows entry if it exists
+# 3) Remove start-with-Windows entries if you enabled them
+Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" `
+    -Name "AudioBridgeNova" -ErrorAction SilentlyContinue
 Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" `
     -Name "AudioBridge" -ErrorAction SilentlyContinue
 

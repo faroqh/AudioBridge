@@ -2,6 +2,7 @@ bin/
 obj/
 artifacts/
 TestResults/
+build/tools/
 *.user
 .vs/
 *.log

@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a problem with AudioBridge Nova or AudioBridge Classic
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please remove personal info from diagnostics/logs before posting.
+        Do **not** report security issues here — see SECURITY.md.
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options:
+        - AudioBridge Nova
+        - AudioBridge Classic
+        - Both / installer
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown in the app footer (e.g. v1.0.0)
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version / build
+      placeholder: e.g. Windows 11 26200
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Bluetooth adapter, phone model, output device
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, expected vs actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Relevant log lines / diagnostics
+      description: From %LocalAppData%\AudioBridgeNova\logs\AudioBridge.log or %LocalAppData%\AudioBridge\logs\AudioBridge.log
+      render: text
