@@ -67,7 +67,7 @@ public partial class App : Application
         settings.Changed += s => Dispatcher.BeginInvoke(() => ThemeManager.Apply(s.Theme));
 
         var viewModel = new AppViewModel(_service, _log);
-        _mainWindow = new MainWindow(viewModel);
+        _mainWindow = new MainWindow(viewModel, _log);
         _mainWindow.Closing += OnMainWindowClosing;
 
         // Force-create the window handle (without showing) so the tray can receive messages.

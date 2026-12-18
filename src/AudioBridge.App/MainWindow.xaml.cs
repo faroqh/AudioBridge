@@ -27,16 +27,50 @@ public partial class MainWindow : Window
     private readonly bool _reducedMotion;
     private Border? _activePopup;
 
-    internal MainWindow(AppViewModel viewModel)
+    private readonly AudioBridge.Core.ILogger? _log;
+
+    internal MainWindow(AppViewModel viewModel, AudioBridge.Core.ILogger? log = null)
     {
         InitializeComponent();
         _viewModel = viewModel;
+        _log = log;
         DataContext = viewModel;
         _reducedMotion = DetectReducedMotion();
         RootBorder.MouseLeftButtonDown += Root_MouseLeftButtonDown;
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         Loaded += (_, _) => BuildWaveform(_viewModel.IsPhoneConnected);
     }
+
+    /// <summary>
+    /// Requests the native Windows 11 acrylic/mica backdrop (DWM-blurred desktop behind
+    /// the semi-transparent panel). Unsupported platforms (Win10, older builds) simply
+    /// keep the plain semi-transparent panel — no visual breakage.
+    /// </summary>
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        try
+        {
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero) return;
+            var backdrop = DwmBackdropTransient; // acrylic-style blur
+            var hr = DwmSetWindowAttribute(hwnd, DwmwaSystemBackdropType, ref backdrop, sizeof(int));
+            _log?.Info(hr == 0
+                ? "Acrylic backdrop enabled (DWMWA_SYSTEMBACKDROP_TYPE)."
+                : $"Acrylic backdrop unavailable (HRESULT 0x{hr:X8}); keeping plain panel.");
+        }
+        catch
+        {
+            // Backdrop is a visual enhancement only.
+        }
+    }
+
+    private const int DwmwaSystemBackdropType = 38;
+    private const int DwmBackdropTransient = 3; // DWMSBT_TRANSIENTWINDOW (acrylic blur)
+
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute,
+        ref int value, int size);
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

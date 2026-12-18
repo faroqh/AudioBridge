@@ -12,23 +12,15 @@
         FontSize="14">
 
     <!--
-      Root = the card itself (per product decision 2026-12-18: the window shows ONLY
-      the AI_UI card — no outer page layer, header strip or eyebrow around it).
+      Root = the window surface itself. On Windows 11 the DWM acrylic backdrop
+      (set in code-behind via DWMWA_SYSTEMBACKDROP_TYPE) blurs the desktop behind this
+      semi-transparent panel — the native flyout look. Win11-style 8 px corners and a
+      1 px hairline border; outside the rounded corners the blur shows through.
     -->
-    <Border x:Name="RootBorder" CornerRadius="24" Margin="16"
-            Background="{DynamicResource ThemePanel}"
-            BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
-            ClipToBounds="True">
-        <Border.Effect>
-            <DropShadowEffect Color="#FF4A2C8A" BlurRadius="75" ShadowDepth="24"
-                              Direction="270" Opacity="0.16" />
-        </Border.Effect>
-
+    <Border x:Name="RootBorder" CornerRadius="8"
+            Background="{DynamicResource ThemePanelAlpha}"
+            BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1">
         <Grid x:Name="CardGrid" ClipToBounds="True">
-
-            <!-- Inset glass highlight along the card top -->
-            <Border Height="1" VerticalAlignment="Top" Panel.ZIndex="30" IsHitTestVisible="False"
-                    Background="{DynamicResource ThemeGlass}" CornerRadius="24,24,0,0" />
 
             <!-- ======= MAIN CONTENT ======= -->
             <Grid x:Name="MainContent">
@@ -393,7 +385,7 @@
 
             <!-- ======= SETTINGS MORPH SURFACE ======= -->
             <Border x:Name="SettingsSurface" Panel.ZIndex="20" Visibility="Collapsed"
-                    CornerRadius="24"
+                    CornerRadius="8"
                     Background="{DynamicResource ThemePanel}"
                     BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
                     HorizontalAlignment="Left" VerticalAlignment="Top"

@@ -8,6 +8,8 @@
   <SolidColorBrush x:Key="ThemeCanvasGlow" Color="#FF302044" />
   <SolidColorBrush x:Key="ThemeGrid" Color="#26B69BE5" />
   <SolidColorBrush x:Key="ThemePanel" Color="#FF231B30" />
+  <!-- Semi-transparent panel tint laid over the DWM acrylic backdrop (native blur). -->
+  <SolidColorBrush x:Key="ThemePanelAlpha" Color="#E0231B30" />
   <SolidColorBrush x:Key="ThemeSubtle" Color="#FF20182C" />
   <SolidColorBrush x:Key="ThemeTint" Color="#FF312443" />
   <SolidColorBrush x:Key="ThemeLine" Color="#FF4B3E5E" />
