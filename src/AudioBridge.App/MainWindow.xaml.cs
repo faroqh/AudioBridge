@@ -178,6 +178,22 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Clicking ANY device entry always means "connect to this device" — even when it is
+    /// already the selected one (selection changes don't fire for the current selection,
+    /// which made reconnecting to the same phone after a disconnect impossible).
+    /// </summary>
+    private void DeviceList_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_syncingPopup) return;
+        if (FindListBoxItem(e.OriginalSource as DependencyObject) is ListBoxItem { DataContext: DeviceItem item })
+        {
+            _viewModel.UserSelectDevice(item);
+            CloseAllPopups();
+            e.Handled = true;
+        }
+    }
+
     private void OutputList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_syncingPopup) return;
@@ -186,6 +202,29 @@ public partial class MainWindow : Window
             _viewModel.SelectedOutputItem = item;
             CloseAllPopups();
         }
+    }
+
+    private void OutputList_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_syncingPopup) return;
+        if (FindListBoxItem(e.OriginalSource as DependencyObject) is ListBoxItem { DataContext: OutputItem item })
+        {
+            _viewModel.SelectedOutputItem = item;
+            CloseAllPopups();
+            e.Handled = true;
+        }
+    }
+
+    private static ListBoxItem? FindListBoxItem(DependencyObject? source)
+    {
+        var current = source;
+        while (current is not null)
+        {
+            if (current is ListBoxItem item) return item;
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return null;
     }
 
     // ------------------------------------------------------------------ window dragging

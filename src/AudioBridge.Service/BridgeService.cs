@@ -182,6 +182,10 @@ public sealed class BridgeService : IDisposable
     public void Connect(string deviceId)
     {
         if (!IsEnabled) _controller.SetEnabled(true);
+
+        // Already connected to this exact device: nothing to do (avoids re-opening a live link).
+        if (IsPhoneConnected && _controller.TargetDeviceId == deviceId) return;
+
         _controller.UserConnect(deviceId);
     }
 

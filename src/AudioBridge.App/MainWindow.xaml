@@ -648,6 +648,7 @@
                     HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Collapsed">
                 <ListBox x:Name="DeviceListbox" Style="{StaticResource PopupList}"
                          ItemsSource="{Binding DeviceList}" SelectionChanged="DeviceList_SelectionChanged"
+                         PreviewMouseLeftButtonDown="DeviceList_PreviewMouseLeftButtonDown"
                          Background="Transparent" BorderThickness="0">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -704,6 +705,7 @@
                     HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Collapsed">
                 <ListBox x:Name="OutputListbox" Style="{StaticResource PopupList}"
                          ItemsSource="{Binding Outputs}" SelectionChanged="OutputList_SelectionChanged"
+                         PreviewMouseLeftButtonDown="OutputList_PreviewMouseLeftButtonDown"
                          Background="Transparent" BorderThickness="0">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
