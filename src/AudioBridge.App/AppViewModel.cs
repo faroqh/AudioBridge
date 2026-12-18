@@ -227,6 +227,11 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
 
     public ICommand ToggleBluetoothCommand => _toggleBluetoothCommand;
 
+    /// <summary>Explicit "connect to the selected device" action (the small check button
+    /// beside the device field). Always attempts a connection, even when the device is
+    /// already the selected one.</summary>
+    public ICommand ConnectSelectedCommand { get; }
+
     /// <summary>Toggles the SYSTEM Bluetooth radio (Windows.Devices.Radios) — the
     /// behavior requested for the main-window Bluetooth button (2026-12-18).</summary>
     public ICommand ToggleRadioCommand => _toggleRadioCommand;
@@ -247,6 +252,12 @@ internal sealed class AppViewModel : INotifyPropertyChanged, IDisposable
         {
             await _service.ToggleRadioAsync();
             RaiseCommandStates();
+        });
+
+        ConnectSelectedCommand = new RelayCommand(_ =>
+        {
+            var target = SelectedDevice?.Id ?? _service.Settings.LastConnectedDeviceId;
+            if (!string.IsNullOrEmpty(target)) _service.Connect(target);
         });
 
         _disconnectDeviceCommand = new RelayCommand(_ => _service.Disconnect(),

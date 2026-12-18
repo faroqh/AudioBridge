@@ -281,10 +281,11 @@
                         </Button>
                     </Grid>
 
-                    <!-- Device field + disconnect -->
+                    <!-- Device field + connect + disconnect -->
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
@@ -320,7 +321,22 @@
                             </Grid>
                         </Button>
 
-                        <Button x:Name="DisconnectButton" Grid.Column="1"
+                        <Button x:Name="ConnectButton" Grid.Column="1"
+                                Style="{StaticResource IconControlButton}"
+                                Width="40" Height="40" Margin="8,0,0,0"
+                                Command="{Binding ConnectSelectedCommand}"
+                                ToolTip="Connect to the selected device"
+                                AutomationProperties.Name="Connect">
+                            <Viewbox Width="16" Height="16">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="m5 12 4 4L19 6"
+                                          Stroke="{DynamicResource ThemeAccent}" StrokeThickness="2"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
+                        </Button>
+
+                        <Button x:Name="DisconnectButton" Grid.Column="2"
                                 Style="{StaticResource IconControlButton}"
                                 Width="48" Height="48" Margin="8,0,0,0"
                                 Background="{DynamicResource ThemePanel}"
