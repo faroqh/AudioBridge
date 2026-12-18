@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="AudioBridge"
-        Width="556" SizeToContent="Height"
+        Width="532" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
@@ -11,70 +11,379 @@
         UseLayoutRounding="True"
         FontSize="14">
 
-    <!-- Root: rounded window tile with soft shadow over the desktop -->
-    <Border x:Name="RootBorder" CornerRadius="20" Margin="8"
-            Background="{DynamicResource ThemeCanvas}"
+    <!--
+      Root = the card itself (per product decision 2026-12-18: the window shows ONLY
+      the AI_UI card — no outer page layer, header strip or eyebrow around it).
+    -->
+    <Border x:Name="RootBorder" CornerRadius="24" Margin="16"
+            Background="{DynamicResource ThemePanel}"
             BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
             ClipToBounds="True">
         <Border.Effect>
-            <DropShadowEffect Color="#FF0D0819" BlurRadius="40" ShadowDepth="10"
-                              Direction="270" Opacity="0.5" />
+            <DropShadowEffect Color="#FF4A2C8A" BlurRadius="75" ShadowDepth="24"
+                              Direction="270" Opacity="0.16" />
         </Border.Effect>
 
-        <Grid x:Name="RootGrid">
+        <Grid x:Name="CardGrid" ClipToBounds="True">
 
-            <!-- ======= Page background decorations (glow + dot grid) ======= -->
-            <Border IsHitTestVisible="False" Background="{DynamicResource ThemeCanvasGlow}" Opacity="0.9">
-                <Border.OpacityMask>
-                    <RadialGradientBrush GradientOrigin="0.5,0.47" Center="0.5,0.47" RadiusX="0.62" RadiusY="0.62">
-                        <GradientStop Color="#FF000000" Offset="0" />
-                        <GradientStop Color="Transparent" Offset="0.66" />
-                    </RadialGradientBrush>
-                </Border.OpacityMask>
-            </Border>
-            <Border IsHitTestVisible="False">
-                <Border.Background>
-                    <DrawingBrush TileMode="Tile" Viewport="0,0,48,48" ViewportUnits="Absolute">
-                        <DrawingBrush.Drawing>
-                            <GeometryDrawing Brush="{DynamicResource ThemeGrid}">
-                                <GeometryDrawing.Geometry>
-                                    <GeometryGroup>
-                                        <RectangleGeometry Rect="0,0,1,48" />
-                                        <RectangleGeometry Rect="0,0,48,1" />
-                                    </GeometryGroup>
-                                </GeometryDrawing.Geometry>
-                            </GeometryDrawing>
-                        </DrawingBrush.Drawing>
-                    </DrawingBrush>
-                </Border.Background>
-                <Border.OpacityMask>
-                    <RadialGradientBrush GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.55" RadiusY="0.55">
-                        <GradientStop Color="#FF000000" Offset="0.12" />
-                        <GradientStop Color="Transparent" Offset="0.72" />
-                    </RadialGradientBrush>
-                </Border.OpacityMask>
-            </Border>
+            <!-- Inset glass highlight along the card top -->
+            <Border Height="1" VerticalAlignment="Top" Panel.ZIndex="30" IsHitTestVisible="False"
+                    Background="{DynamicResource ThemeGlass}" CornerRadius="24,24,0,0" />
 
-            <!-- ======= Content column: header + main ======= -->
-            <Grid>
+            <!-- ======= MAIN CONTENT ======= -->
+            <Grid x:Name="MainContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- ======= Header ======= -->
-                <Border Grid.Row="0" BorderBrush="{DynamicResource ThemeLine}" BorderThickness="0,0,0,1"
-                        Opacity="100">
-                    <Grid Height="72" Margin="20,0,16,0">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
-                            <!-- Logo tile (32, rounded 10) -->
-                            <Border Width="32" Height="32" CornerRadius="10" Background="{DynamicResource ThemeLogoTile}">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="#FF42249A" BlurRadius="7" ShadowDepth="3" Opacity="0.18" Direction="270" />
-                                </Border.Effect>
+                <!-- Title row -->
+                <Grid Grid.Row="0" MinHeight="82" Margin="20,16,12,16">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="44" Height="44" CornerRadius="14" Background="{DynamicResource ThemeLogoTile}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#FF42249A" BlurRadius="7" ShadowDepth="3" Opacity="0.18" Direction="270" />
+                            </Border.Effect>
+                            <Grid>
+                                <Border Height="1" VerticalAlignment="Top" Background="#45FFFFFF" CornerRadius="14,14,0,0" />
+                                <Viewbox Width="25" Height="25">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Data="M3 12h2l2.5-6 3 12 3-9 2.5 6 2-3H21"
+                                              Stroke="White" StrokeThickness="1.8"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                    </Canvas>
+                                </Viewbox>
+                            </Grid>
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="AudioBridge" FontSize="22" FontWeight="Bold"
+                                       Foreground="{DynamicResource ThemeInk}" />
+                            <TextBlock Text="Bluetooth audio receiver" FontSize="14" FontWeight="Medium"
+                                       Foreground="{DynamicResource ThemeMuted}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Bluetooth / Settings / Minimize -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="BluetoothButton" Click="BluetoothButton_Click"
+                                ToolTip="{Binding BluetoothRadioToolTip}"
+                                AutomationProperties.Name="Bluetooth toggle">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource IconControlButton}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsRadioOn}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource ThemeTint}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource ThemeAccent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <Viewbox Width="20" Height="20">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="m7 7 10 10-5 4V3l5 4L7 17"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
+                        </Button>
+
+                        <Button x:Name="SettingsButton" Style="{StaticResource IconControlButton}"
+                                Click="SettingsButton_Click" Margin="4,0,0,0"
+                                ToolTip="Open settings" AutomationProperties.Name="Open settings">
+                            <Viewbox Width="20" Height="20">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="m10 3-.6 2.3-2 .9-2.1-.9-2 3.4 1.7 1.5v3.6l-1.7 1.5 2 3.4 2.1-.9 2 .9.6 2.3h4l.6-2.3 2-.9 2.1.9 2-3.4-1.7-1.5v-3.6l1.7-1.5-2-3.4-2.1.9-2-.9L14 3z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+                                          Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
+                        </Button>
+
+                        <Button x:Name="MinimizeButton" Style="{StaticResource IconControlButton}"
+                                Click="MinimizeButton_Click" Margin="4,0,0,0"
+                                ToolTip="Minimize to tray" AutomationProperties.Name="Minimize to tray">
+                            <Viewbox Width="19" Height="19">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="m6 6 12 12M18 6 6 18"
+                                          Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Body -->
+                <StackPanel Grid.Row="1" Margin="20,0,20,20">
+
+                    <!-- Signal art panel -->
+                    <Border CornerRadius="18" MinHeight="156" ClipToBounds="True"
+                            BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
+                            Background="{DynamicResource ThemeTint}">
+                        <Grid>
+                            <!-- Art glow -->
+                            <Border IsHitTestVisible="False" Background="{DynamicResource ThemeArtGlow}" Opacity="0.55">
+                                <Border.OpacityMask>
+                                    <RadialGradientBrush GradientOrigin="0.5,0.15" Center="0.5,0.15" RadiusX="0.75" RadiusY="0.95">
+                                        <GradientStop Color="#FF000000" Offset="0" />
+                                        <GradientStop Color="Transparent" Offset="0.75" />
+                                    </RadialGradientBrush>
+                                </Border.OpacityMask>
+                            </Border>
+                            <!-- Art dots -->
+                            <Border IsHitTestVisible="False">
+                                <Border.Background>
+                                    <DrawingBrush TileMode="Tile" Viewport="0,0,12,12" ViewportUnits="Absolute">
+                                        <DrawingBrush.Drawing>
+                                            <GeometryDrawing Brush="{DynamicResource ThemeArtDot}">
+                                                <GeometryDrawing.Geometry>
+                                                    <EllipseGeometry Center="6,6" RadiusX="1" RadiusY="1" />
+                                                </GeometryDrawing.Geometry>
+                                            </GeometryDrawing>
+                                        </DrawingBrush.Drawing>
+                                    </DrawingBrush>
+                                </Border.Background>
+                                <Border.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#FF000000" Offset="0" />
+                                        <GradientStop Color="Transparent" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.OpacityMask>
+                            </Border>
+
+                            <StackPanel Margin="16,14">
                                 <Grid>
-                                    <Border Height="1" VerticalAlignment="Top" Background="#45FFFFFF" CornerRadius="10,10,0,0" />
-                                    <Viewbox Width="20" Height="20">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Phone tile -->
+                                    <StackPanel Grid.Column="0" Width="78">
+                                        <Border Width="56" Height="56" CornerRadius="14" HorizontalAlignment="Center"
+                                                Background="{DynamicResource ThemePanel}"
+                                                BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1">
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="#FF5034A1" BlurRadius="8" ShadowDepth="3" Opacity="0.10" Direction="270" />
+                                            </Border.Effect>
+                                            <Viewbox Width="24" Height="24">
+                                                <Canvas Width="24" Height="24">
+                                                    <Path Data="M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5Z M11 18h2"
+                                                          Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                                </Canvas>
+                                            </Viewbox>
+                                        </Border>
+                                        <TextBlock Text="Phone" FontSize="14" FontWeight="Medium" HorizontalAlignment="Center"
+                                                   Margin="0,8,0,0" Foreground="{DynamicResource ThemeInk}" />
+                                    </StackPanel>
+
+                                    <!-- Waveform (built in code-behind from the design's bar heights) -->
+                                    <Viewbox Grid.Column="1" Height="56" Margin="4,0" VerticalAlignment="Center" Stretch="Uniform">
+                                        <Canvas x:Name="WaveformCanvas" Width="220" Height="56" />
+                                    </Viewbox>
+
+                                    <!-- This PC tile -->
+                                    <StackPanel Grid.Column="2" Width="78">
+                                        <Border Width="56" Height="56" CornerRadius="14" HorizontalAlignment="Center"
+                                                Background="{DynamicResource ThemePanel}"
+                                                BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1">
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="#FF5034A1" BlurRadius="8" ShadowDepth="3" Opacity="0.10" Direction="270" />
+                                            </Border.Effect>
+                                            <Viewbox Width="24" Height="24">
+                                                <Canvas Width="24" Height="24">
+                                                    <Path Data="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 21h8m-4-4v4"
+                                                          Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                                </Canvas>
+                                            </Viewbox>
+                                        </Border>
+                                        <TextBlock Text="This PC" FontSize="14" FontWeight="Medium" HorizontalAlignment="Center"
+                                                   Margin="0,8,0,0" Foreground="{DynamicResource ThemeInk}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Status pill -->
+                                <Border CornerRadius="12" BorderThickness="1" Padding="10,5"
+                                        HorizontalAlignment="Center" Margin="0,12,0,2">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource ThemeLine}" />
+                                            <Setter Property="Background" Value="{DynamicResource ThemePanel}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPhoneConnected}" Value="True">
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource ThemeGoodBorder25}" />
+                                                    <Setter Property="Background" Value="{DynamicResource ThemeGoodBg}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="6" Height="6" VerticalAlignment="Center">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{DynamicResource ThemeMuted}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPhoneConnected}" Value="True">
+                                                            <Setter Property="Fill" Value="{DynamicResource ThemeGood}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding StatusPillText}" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource ThemeMuted}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPhoneConnected}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource ThemeGood}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Paired device row -->
+                    <Grid Margin="0,14,0,6">
+                        <TextBlock Text="Paired device" Style="{StaticResource LabelText}" HorizontalAlignment="Left" />
+                        <Button x:Name="ActionsButton" Style="{StaticResource IconControlButton}"
+                                HorizontalAlignment="Right" Width="40" Height="40"
+                                Click="ActionsButton_Click"
+                                ToolTip="Device actions" AutomationProperties.Name="Device actions">
+                            <Viewbox Width="18" Height="18">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="M5 12h.01M12 12h.01M19 12h.01"
+                                          Stroke="{DynamicResource ThemeMuted}" StrokeThickness="2.4"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                </Canvas>
+                            </Viewbox>
+                        </Button>
+                    </Grid>
+
+                    <!-- Device field + disconnect -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button x:Name="DeviceButton" Grid.Column="0" Style="{StaticResource FieldButton}"
+                                Click="DeviceButton_Click" PreviewMouseRightButtonUp="DeviceButton_RightClick"
+                                ToolTip="{Binding DeviceToolTip}" AutomationProperties.Name="Paired devices">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="28" Height="28" CornerRadius="8"
+                                        Background="{DynamicResource ThemeTint}">
+                                    <Viewbox Width="16" Height="16">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5Z M11 18h2"
+                                                  Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                           Text="{Binding SelectedDevice.Name, FallbackValue='No device selected'}"
+                                           Foreground="{DynamicResource ThemeInk}" FontSize="14" FontWeight="SemiBold" />
+                                <Viewbox Grid.Column="2" Width="16" Height="16">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Data="m6 9 6 6 6-6" Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                    </Canvas>
+                                </Viewbox>
+                            </Grid>
+                        </Button>
+
+                        <Button x:Name="DisconnectButton" Grid.Column="1"
+                                Style="{StaticResource IconControlButton}"
+                                Width="48" Height="48" Margin="8,0,0,0"
+                                Background="{DynamicResource ThemePanel}"
+                                BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
+                                Command="{Binding DisconnectDeviceCommand}"
+                                ToolTip="Disconnect phone" AutomationProperties.Name="Disconnect phone">
+                            <Viewbox Width="16" Height="16">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="m6 6 12 12M18 6 6 18"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                </Canvas>
+                            </Viewbox>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Footer strip -->
+                <Border Grid.Row="2" MinHeight="52" Padding="20,10"
+                        Background="{DynamicResource ThemeSubtle}"
+                        BorderBrush="{DynamicResource ThemeLine}" BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,23,23">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <Viewbox Width="17" Height="17" VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m2.8-8.8a8 8 0 0 1 0 11.6"
+                                          Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Text="{Binding SelectedOutputItem.Name, FallbackValue='System default'}"
+                                       Style="{StaticResource MutedText}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{DynamicResource ThemeMuted}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsBridgeEnabled}" Value="True">
+                                                <Setter Property="Fill" Value="{DynamicResource ThemeGood}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding BridgeStateText}" FontSize="14" FontWeight="Medium"
+                                       Margin="7,0,0,0" Foreground="{DynamicResource ThemeMuted}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ======= SETTINGS MORPH SURFACE ======= -->
+            <Border x:Name="SettingsSurface" Panel.ZIndex="20" Visibility="Collapsed"
+                    CornerRadius="24"
+                    Background="{DynamicResource ThemePanel}"
+                    BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
+                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                    ClipToBounds="True">
+                <Grid x:Name="SettingsContent" Opacity="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Settings header -->
+                    <Grid Grid.Row="0" MinHeight="82" Margin="20,16,12,16">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="44" Height="44" CornerRadius="14" Background="{DynamicResource ThemeLogoTile}">
+                                <Grid>
+                                    <Border Height="1" VerticalAlignment="Top" Background="#45FFFFFF" CornerRadius="14,14,0,0" />
+                                    <Viewbox Width="25" Height="25">
                                         <Canvas Width="24" Height="24">
                                             <Path Data="M3 12h2l2.5-6 3 12 3-9 2.5 6 2-3H21"
                                                   Stroke="White" StrokeThickness="1.8"
@@ -83,561 +392,167 @@
                                     </Viewbox>
                                 </Grid>
                             </Border>
-                            <TextBlock Text="AudioBridge" FontSize="15" FontWeight="Bold" Margin="10,0,0,0"
-                                       VerticalAlignment="Center" Foreground="{DynamicResource ThemeInk}" />
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Settings" FontSize="21" FontWeight="Bold"
+                                           Foreground="{DynamicResource ThemeInk}" />
+                                <TextBlock Text="Audio routing &amp; gain" FontSize="14" FontWeight="Medium"
+                                           Foreground="{DynamicResource ThemeMuted}" Margin="0,2,0,0" />
+                            </StackPanel>
                         </StackPanel>
-
-                        <!-- Theme popup trigger -->
-                        <Button x:Name="ThemeButton" Style="{StaticResource FieldButton}" MinHeight="44"
-                                Padding="12,6" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                Click="ThemeButton_Click"
-                                ToolTip="Appearance" AutomationProperties.Name="Appearance theme">
-                            <StackPanel Orientation="Horizontal">
-                                <Viewbox Width="16" Height="16">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button x:Name="SettingsCloseButton" Style="{StaticResource IconControlButtonActive}"
+                                    Click="SettingsButton_Click"
+                                    ToolTip="Close settings" AutomationProperties.Name="Close settings">
+                                <Viewbox Width="20" Height="20">
                                     <Canvas Width="24" Height="24">
-                                        <Path Data="{Binding ThemeIconData}"
+                                        <Path Data="m10 3-.6 2.3-2 .9-2.1-.9-2 3.4 1.7 1.5v3.6l-1.7 1.5 2 3.4 2.1-.9 2 .9.6 2.3h4l.6-2.3 2-.9 2.1.9 2-3.4-1.7-1.5v-3.6l1.7-1.5-2-3.4-2.1.9-2-.9L14 3z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+                                              Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                    </Canvas>
+                                </Viewbox>
+                            </Button>
+                            <Button Style="{StaticResource IconControlButton}" Margin="4,0,0,0"
+                                    Click="MinimizeButton_Click"
+                                    ToolTip="Minimize to tray" AutomationProperties.Name="Minimize to tray">
+                                <Viewbox Width="19" Height="19">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Data="m6 6 12 12M18 6 6 18"
                                               Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
                                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                                     </Canvas>
                                 </Viewbox>
-                                <TextBlock Text="{Binding ThemeName}" Margin="8,0,0,0" VerticalAlignment="Center"
-                                           FontSize="14" FontWeight="Medium" Foreground="{DynamicResource ThemeMuted}" />
-                                <Viewbox Width="14" Height="14" Margin="6,0,0,0">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Data="m6 9 6 6 6-6" Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
-                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                    </Canvas>
-                                </Viewbox>
-                            </StackPanel>
-                        </Button>
+                            </Button>
+                        </StackPanel>
                     </Grid>
-                </Border>
 
-                <!-- ======= Main ======= -->
-                <StackPanel Grid.Row="1" Margin="16,22,16,18">
+                    <!-- Settings body -->
+                    <StackPanel Grid.Row="1" Margin="20,0,20,16">
+                        <!-- Phone volume card -->
+                        <Border CornerRadius="18" BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
+                                Background="{DynamicResource ThemeTint}" Padding="16,12,16,10">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                        <Viewbox Width="19" Height="19" VerticalAlignment="Center">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Data="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m2.8-8.8a8 8 0 0 1 0 11.6"
+                                                      Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                            </Canvas>
+                                        </Viewbox>
+                                        <TextBlock Text="Phone volume" FontSize="14" FontWeight="SemiBold"
+                                                   Margin="8,0,0,0" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource ThemeInk}" />
+                                    </StackPanel>
+                                    <Border HorizontalAlignment="Right" VerticalAlignment="Center"
+                                            CornerRadius="8" Padding="8,4"
+                                            Background="{DynamicResource ThemePanel}"
+                                            BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1">
+                                        <TextBlock Text="{Binding AndroidVolumePct, StringFormat={}{0}%}"
+                                                   FontSize="14" FontWeight="Bold"
+                                                   Foreground="{DynamicResource ThemeAccent}" />
+                                    </Border>
+                                </Grid>
+                                <Slider Style="{StaticResource DesignSlider}" Margin="0,8,0,4"
+                                        IsSnapToTickEnabled="True" TickFrequency="1"
+                                        Value="{Binding AndroidVolumePct, Mode=TwoWay}"
+                                        AutomationProperties.Name="Phone volume" />
+                                <Grid>
+                                    <TextBlock Text="0%" FontSize="12" FontWeight="Medium" HorizontalAlignment="Left"
+                                               Foreground="{DynamicResource ThemeMuted}" />
+                                    <TextBlock Text="100%" FontSize="12" FontWeight="Medium" HorizontalAlignment="Right"
+                                               Foreground="{DynamicResource ThemeMuted}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
 
-                    <!-- Eyebrow -->
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,14">
-                        <Border Width="20" Height="1" Background="{DynamicResource ThemeAccent}" Opacity="0.4" VerticalAlignment="Center" />
-                        <TextBlock Text="WINDOWS DESKTOP UTILITY" FontSize="11" FontWeight="Bold"
-                                   Foreground="{DynamicResource ThemeAccent}" Margin="10,0" />
-                        <Border Width="20" Height="1" Background="{DynamicResource ThemeAccent}" Opacity="0.4" VerticalAlignment="Center" />
+                        <!-- Audio output -->
+                        <StackPanel Margin="0,16,0,0">
+                            <TextBlock Text="Audio output" Style="{StaticResource LabelText}" Margin="2,0,0,8" />
+                            <Button x:Name="OutputButton" Style="{StaticResource FieldButton}"
+                                    Click="OutputButton_Click"
+                                    ToolTip="Audio output" AutomationProperties.Name="Audio output">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Width="28" Height="28" CornerRadius="8"
+                                            Background="{DynamicResource ThemeTint}">
+                                        <Viewbox Width="16" Height="16">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Data="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m2.8-8.8a8 8 0 0 1 0 11.6"
+                                                      Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{Binding SelectedOutputItem.Name, FallbackValue='System default'}"
+                                               Foreground="{DynamicResource ThemeInk}" FontSize="14" FontWeight="SemiBold" />
+                                    <Viewbox Grid.Column="2" Width="16" Height="16">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="m6 9 6 6 6-6" Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Grid>
+                            </Button>
+                            <TextBlock Text="{Binding OutputHintText}" Style="{StaticResource MutedText}"
+                                       Margin="2,8,0,0" />
+                        </StackPanel>
+
+                        <!-- Appearance (theme selector — moved here per product decision) -->
+                        <StackPanel Margin="0,16,0,0">
+                            <TextBlock Text="Appearance" Style="{StaticResource LabelText}" Margin="2,0,0,8" />
+                            <Button x:Name="ThemeButton" Style="{StaticResource FieldButton}"
+                                    Click="ThemeButton_Click"
+                                    ToolTip="Appearance" AutomationProperties.Name="Theme">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Width="28" Height="28" CornerRadius="8"
+                                            Background="{DynamicResource ThemeTint}">
+                                        <Viewbox Width="16" Height="16">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Data="{Binding ThemeIconData}"
+                                                      Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="{Binding ThemeName}" Margin="10,0"
+                                               VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource ThemeInk}" />
+                                    <Viewbox Grid.Column="2" Width="16" Height="16">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="m6 9 6 6 6-6" Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Grid>
+                            </Button>
+                        </StackPanel>
                     </StackPanel>
 
-                    <!-- ======= Card ======= -->
-                    <Border MaxWidth="500" HorizontalAlignment="Stretch" CornerRadius="24"
-                            Background="{DynamicResource ThemePanel}"
-                            BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
-                            ClipToBounds="True">
-                        <Border.Effect>
-                            <DropShadowEffect Color="#FF4A2C8A" BlurRadius="75" ShadowDepth="24"
-                                              Direction="270" Opacity="0.16" />
-                        </Border.Effect>
-                        <Grid x:Name="CardGrid" ClipToBounds="True">
-
-                            <!-- Inset glass highlight along the card top -->
-                            <Border Height="1" VerticalAlignment="Top" Panel.ZIndex="30" IsHitTestVisible="False"
-                                    Background="{DynamicResource ThemeGlass}" CornerRadius="24,24,0,0" />
-
-                            <!-- ======= MAIN CONTENT ======= -->
-                            <Grid x:Name="MainContent">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-
-                                <!-- Title row -->
-                                <Grid Grid.Row="0" MinHeight="82" Margin="20,16,12,16">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Width="44" Height="44" CornerRadius="14" Background="{DynamicResource ThemeLogoTile}">
-                                            <Border.Effect>
-                                                <DropShadowEffect Color="#FF42249A" BlurRadius="7" ShadowDepth="3" Opacity="0.18" Direction="270" />
-                                            </Border.Effect>
-                                            <Grid>
-                                                <Border Height="1" VerticalAlignment="Top" Background="#45FFFFFF" CornerRadius="14,14,0,0" />
-                                                <Viewbox Width="25" Height="25">
-                                                    <Canvas Width="24" Height="24">
-                                                        <Path Data="M3 12h2l2.5-6 3 12 3-9 2.5 6 2-3H21"
-                                                              Stroke="White" StrokeThickness="1.8"
-                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                    </Canvas>
-                                                </Viewbox>
-                                            </Grid>
-                                        </Border>
-                                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock Text="AudioBridge" FontSize="22" FontWeight="Bold"
-                                                       Foreground="{DynamicResource ThemeInk}" />
-                                            <TextBlock Text="Bluetooth audio receiver" FontSize="14" FontWeight="Medium"
-                                                       Foreground="{DynamicResource ThemeMuted}" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </StackPanel>
-
-                                    <!-- Bluetooth / Settings / Minimize -->
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Button x:Name="BluetoothButton" Click="BluetoothButton_Click"
-                                                ToolTip="{Binding BluetoothRadioToolTip}"
-                                                AutomationProperties.Name="Bluetooth toggle">
-                                            <Button.Style>
-                                                <Style TargetType="Button" BasedOn="{StaticResource IconControlButton}">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsRadioOn}" Value="True">
-                                                            <Setter Property="Background" Value="{DynamicResource ThemeTint}" />
-                                                            <Setter Property="Foreground" Value="{DynamicResource ThemeAccent}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Button.Style>
-                                            <Viewbox Width="20" Height="20">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="m7 7 10 10-5 4V3l5 4L7 17"
-                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                          StrokeThickness="1.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                </Canvas>
-                                            </Viewbox>
-                                        </Button>
-
-                                        <Button x:Name="SettingsButton" Style="{StaticResource IconControlButton}"
-                                                Click="SettingsButton_Click" Margin="4,0,0,0"
-                                                ToolTip="Open settings" AutomationProperties.Name="Open settings">
-                                            <Viewbox Width="20" Height="20">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="m10 3-.6 2.3-2 .9-2.1-.9-2 3.4 1.7 1.5v3.6l-1.7 1.5 2 3.4 2.1-.9 2 .9.6 2.3h4l.6-2.3 2-.9 2.1.9 2-3.4-1.7-1.5v-3.6l1.7-1.5-2-3.4-2.1.9-2-.9L14 3z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
-                                                          Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
-                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                </Canvas>
-                                            </Viewbox>
-                                        </Button>
-
-                                        <Button x:Name="MinimizeButton" Style="{StaticResource IconControlButton}"
-                                                Click="MinimizeButton_Click" Margin="4,0,0,0"
-                                                ToolTip="Minimize to tray" AutomationProperties.Name="Minimize to tray">
-                                            <Viewbox Width="19" Height="19">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="m6 6 12 12M18 6 6 18"
-                                                          Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
-                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                </Canvas>
-                                            </Viewbox>
-                                        </Button>
-                                    </StackPanel>
-                                </Grid>
-
-                                <!-- Body -->
-                                <StackPanel Grid.Row="1" Margin="20,0,20,20">
-
-                                    <!-- Signal art panel -->
-                                    <Border CornerRadius="18" MinHeight="156" ClipToBounds="True"
-                                            BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
-                                            Background="{DynamicResource ThemeTint}">
-                                        <Grid>
-                                            <!-- Art glow -->
-                                            <Border IsHitTestVisible="False" Background="{DynamicResource ThemeArtGlow}" Opacity="0.55">
-                                                <Border.OpacityMask>
-                                                    <RadialGradientBrush GradientOrigin="0.5,0.15" Center="0.5,0.15" RadiusX="0.75" RadiusY="0.95">
-                                                        <GradientStop Color="#FF000000" Offset="0" />
-                                                        <GradientStop Color="Transparent" Offset="0.75" />
-                                                    </RadialGradientBrush>
-                                                </Border.OpacityMask>
-                                            </Border>
-                                            <!-- Art dots -->
-                                            <Border IsHitTestVisible="False">
-                                                <Border.Background>
-                                                    <DrawingBrush TileMode="Tile" Viewport="0,0,12,12" ViewportUnits="Absolute">
-                                                        <DrawingBrush.Drawing>
-                                                            <GeometryDrawing Brush="{DynamicResource ThemeArtDot}">
-                                                                <GeometryDrawing.Geometry>
-                                                                    <EllipseGeometry Center="6,6" RadiusX="1" RadiusY="1" />
-                                                                </GeometryDrawing.Geometry>
-                                                            </GeometryDrawing>
-                                                        </DrawingBrush.Drawing>
-                                                    </DrawingBrush>
-                                                </Border.Background>
-                                                <Border.OpacityMask>
-                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                        <GradientStop Color="#FF000000" Offset="0" />
-                                                        <GradientStop Color="Transparent" Offset="1" />
-                                                    </LinearGradientBrush>
-                                                </Border.OpacityMask>
-                                            </Border>
-
-                                            <StackPanel Margin="16,14">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <!-- Phone tile -->
-                                                    <StackPanel Grid.Column="0" Width="78">
-                                                        <Border Width="56" Height="56" CornerRadius="14" HorizontalAlignment="Center"
-                                                                Background="{DynamicResource ThemePanel}"
-                                                                BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1">
-                                                            <Border.Effect>
-                                                                <DropShadowEffect Color="#FF5034A1" BlurRadius="8" ShadowDepth="3" Opacity="0.10" Direction="270" />
-                                                            </Border.Effect>
-                                                            <Viewbox Width="24" Height="24">
-                                                                <Canvas Width="24" Height="24">
-                                                                    <Path Data="M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5Z M11 18h2"
-                                                                          Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
-                                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                                </Canvas>
-                                                            </Viewbox>
-                                                        </Border>
-                                                        <TextBlock Text="Phone" FontSize="14" FontWeight="Medium" HorizontalAlignment="Center"
-                                                                   Margin="0,8,0,0" Foreground="{DynamicResource ThemeInk}" />
-                                                    </StackPanel>
-
-                                                    <!-- Waveform (built in code-behind from the design's bar heights) -->
-                                                    <Viewbox Grid.Column="1" Height="56" Margin="4,0" VerticalAlignment="Center" Stretch="Uniform">
-                                                        <Canvas x:Name="WaveformCanvas" Width="220" Height="56" />
-                                                    </Viewbox>
-
-                                                    <!-- This PC tile -->
-                                                    <StackPanel Grid.Column="2" Width="78">
-                                                        <Border Width="56" Height="56" CornerRadius="14" HorizontalAlignment="Center"
-                                                                Background="{DynamicResource ThemePanel}"
-                                                                BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1">
-                                                            <Border.Effect>
-                                                                <DropShadowEffect Color="#FF5034A1" BlurRadius="8" ShadowDepth="3" Opacity="0.10" Direction="270" />
-                                                            </Border.Effect>
-                                                            <Viewbox Width="24" Height="24">
-                                                                <Canvas Width="24" Height="24">
-                                                                    <Path Data="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 21h8m-4-4v4"
-                                                                          Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
-                                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                                </Canvas>
-                                                            </Viewbox>
-                                                        </Border>
-                                                        <TextBlock Text="This PC" FontSize="14" FontWeight="Medium" HorizontalAlignment="Center"
-                                                                   Margin="0,8,0,0" Foreground="{DynamicResource ThemeInk}" />
-                                                    </StackPanel>
-                                                </Grid>
-
-                                                <!-- Status pill -->
-                                                <Border CornerRadius="12" BorderThickness="1" Padding="10,5"
-                                                        HorizontalAlignment="Center" Margin="0,12,0,2">
-                                                    <Border.Style>
-                                                        <Style TargetType="Border">
-                                                            <Setter Property="BorderBrush" Value="{DynamicResource ThemeLine}" />
-                                                            <Setter Property="Background" Value="{DynamicResource ThemePanel}" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsPhoneConnected}" Value="True">
-                                                                    <Setter Property="BorderBrush" Value="{DynamicResource ThemeGoodBorder25}" />
-                                                                    <Setter Property="Background" Value="{DynamicResource ThemeGoodBg}" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Border.Style>
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <Ellipse Width="6" Height="6" VerticalAlignment="Center">
-                                                            <Ellipse.Style>
-                                                                <Style TargetType="Ellipse">
-                                                                    <Setter Property="Fill" Value="{DynamicResource ThemeMuted}" />
-                                                                    <Style.Triggers>
-                                                                        <DataTrigger Binding="{Binding IsPhoneConnected}" Value="True">
-                                                                            <Setter Property="Fill" Value="{DynamicResource ThemeGood}" />
-                                                                        </DataTrigger>
-                                                                    </Style.Triggers>
-                                                                </Style>
-                                                            </Ellipse.Style>
-                                                        </Ellipse>
-                                                        <TextBlock Text="{Binding StatusPillText}" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0">
-                                                            <TextBlock.Style>
-                                                                <Style TargetType="TextBlock">
-                                                                    <Setter Property="Foreground" Value="{DynamicResource ThemeMuted}" />
-                                                                    <Style.Triggers>
-                                                                        <DataTrigger Binding="{Binding IsPhoneConnected}" Value="True">
-                                                                            <Setter Property="Foreground" Value="{DynamicResource ThemeGood}" />
-                                                                        </DataTrigger>
-                                                                    </Style.Triggers>
-                                                                </Style>
-                                                            </TextBlock.Style>
-                                                        </TextBlock>
-                                                    </StackPanel>
-                                                </Border>
-                                            </StackPanel>
-                                        </Grid>
-                                    </Border>
-
-                                    <!-- Paired device row -->
-                                    <Grid Margin="0,14,0,6">
-                                        <TextBlock Text="Paired device" Style="{StaticResource LabelText}" HorizontalAlignment="Left" />
-                                        <Button x:Name="ActionsButton" Style="{StaticResource IconControlButton}"
-                                                HorizontalAlignment="Right" Width="40" Height="40"
-                                                Click="ActionsButton_Click"
-                                                ToolTip="Device actions" AutomationProperties.Name="Device actions">
-                                            <Viewbox Width="18" Height="18">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="M5 12h.01M12 12h.01M19 12h.01"
-                                                          Stroke="{DynamicResource ThemeMuted}" StrokeThickness="2.4"
-                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                </Canvas>
-                                            </Viewbox>
-                                        </Button>
-                                    </Grid>
-
-                                    <!-- Device field + disconnect -->
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <Button x:Name="DeviceButton" Grid.Column="0" Style="{StaticResource FieldButton}"
-                                                Click="DeviceButton_Click" PreviewMouseRightButtonUp="DeviceButton_RightClick"
-                                                ToolTip="{Binding DeviceToolTip}" AutomationProperties.Name="Paired devices">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border Grid.Column="0" Width="28" Height="28" CornerRadius="8"
-                                                        Background="{DynamicResource ThemeTint}">
-                                                    <Viewbox Width="16" Height="16">
-                                                        <Canvas Width="24" Height="24">
-                                                            <Path Data="M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5Z M11 18h2"
-                                                                  Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
-                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                        </Canvas>
-                                                    </Viewbox>
-                                                </Border>
-                                                <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center"
-                                                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
-                                                           Text="{Binding SelectedDevice.Name, FallbackValue='No device selected'}"
-                                                           Foreground="{DynamicResource ThemeInk}" FontSize="14" FontWeight="SemiBold" />
-                                                <Viewbox Grid.Column="2" Width="16" Height="16">
-                                                    <Canvas Width="24" Height="24">
-                                                        <Path Data="m6 9 6 6 6-6" Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
-                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                    </Canvas>
-                                                </Viewbox>
-                                            </Grid>
-                                        </Button>
-
-                                        <Button x:Name="DisconnectButton" Grid.Column="1"
-                                                Style="{StaticResource IconControlButton}"
-                                                Width="48" Height="48" Margin="8,0,0,0"
-                                                Background="{DynamicResource ThemePanel}"
-                                                BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
-                                                Command="{Binding DisconnectDeviceCommand}"
-                                                ToolTip="Disconnect phone" AutomationProperties.Name="Disconnect phone">
-                                            <Viewbox Width="16" Height="16">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="m6 6 12 12M18 6 6 18"
-                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                          StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                </Canvas>
-                                            </Viewbox>
-                                        </Button>
-                                    </Grid>
-                                </StackPanel>
-
-                                <!-- Footer strip -->
-                                <Border Grid.Row="2" MinHeight="52" Padding="20,10"
-                                        Background="{DynamicResource ThemeSubtle}"
-                                        BorderBrush="{DynamicResource ThemeLine}" BorderThickness="0,1,0,0"
-                                        CornerRadius="0,0,23,23">
-                                    <Grid>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                            <Viewbox Width="17" Height="17" VerticalAlignment="Center">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m2.8-8.8a8 8 0 0 1 0 11.6"
-                                                          Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
-                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                </Canvas>
-                                            </Viewbox>
-                                            <TextBlock Text="{Binding SelectedOutputItem.Name, FallbackValue='System default'}"
-                                                       Style="{StaticResource MutedText}" Margin="8,0,0,0" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <Ellipse Width="6" Height="6" VerticalAlignment="Center">
-                                                <Ellipse.Style>
-                                                    <Style TargetType="Ellipse">
-                                                        <Setter Property="Fill" Value="{DynamicResource ThemeMuted}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsBridgeEnabled}" Value="True">
-                                                                <Setter Property="Fill" Value="{DynamicResource ThemeGood}" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Ellipse.Style>
-                                            </Ellipse>
-                                            <TextBlock Text="{Binding BridgeStateText}" FontSize="14" FontWeight="Medium"
-                                                       Margin="7,0,0,0" Foreground="{DynamicResource ThemeMuted}" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </Grid>
-
-                            <!-- ======= SETTINGS MORPH SURFACE ======= -->
-                            <Border x:Name="SettingsSurface" Panel.ZIndex="20" Visibility="Collapsed"
-                                    CornerRadius="24"
-                                    Background="{DynamicResource ThemePanel}"
-                                    BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
-                                    HorizontalAlignment="Left" VerticalAlignment="Top"
-                                    ClipToBounds="True">
-                                <Grid x:Name="SettingsContent" Opacity="0">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-
-                                    <!-- Settings header -->
-                                    <Grid Grid.Row="0" MinHeight="82" Margin="20,16,12,16">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Border Width="44" Height="44" CornerRadius="14" Background="{DynamicResource ThemeLogoTile}">
-                                                <Grid>
-                                                    <Border Height="1" VerticalAlignment="Top" Background="#45FFFFFF" CornerRadius="14,14,0,0" />
-                                                    <Viewbox Width="25" Height="25">
-                                                        <Canvas Width="24" Height="24">
-                                                            <Path Data="M3 12h2l2.5-6 3 12 3-9 2.5 6 2-3H21"
-                                                                  Stroke="White" StrokeThickness="1.8"
-                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                        </Canvas>
-                                                    </Viewbox>
-                                                </Grid>
-                                            </Border>
-                                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="Settings" FontSize="21" FontWeight="Bold"
-                                                           Foreground="{DynamicResource ThemeInk}" />
-                                                <TextBlock Text="Audio routing &amp; gain" FontSize="14" FontWeight="Medium"
-                                                           Foreground="{DynamicResource ThemeMuted}" Margin="0,2,0,0" />
-                                            </StackPanel>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <Button x:Name="SettingsCloseButton" Style="{StaticResource IconControlButtonActive}"
-                                                    Click="SettingsButton_Click"
-                                                    ToolTip="Close settings" AutomationProperties.Name="Close settings">
-                                                <Viewbox Width="20" Height="20">
-                                                    <Canvas Width="24" Height="24">
-                                                        <Path Data="m10 3-.6 2.3-2 .9-2.1-.9-2 3.4 1.7 1.5v3.6l-1.7 1.5 2 3.4 2.1-.9 2 .9.6 2.3h4l.6-2.3 2-.9 2.1.9 2-3.4-1.7-1.5v-3.6l1.7-1.5-2-3.4-2.1.9-2-.9L14 3z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
-                                                              Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
-                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                    </Canvas>
-                                                </Viewbox>
-                                            </Button>
-                                            <Button Style="{StaticResource IconControlButton}" Margin="4,0,0,0"
-                                                    Click="MinimizeButton_Click"
-                                                    ToolTip="Minimize to tray" AutomationProperties.Name="Minimize to tray">
-                                                <Viewbox Width="19" Height="19">
-                                                    <Canvas Width="24" Height="24">
-                                                        <Path Data="m6 6 12 12M18 6 6 18"
-                                                              Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
-                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                    </Canvas>
-                                                </Viewbox>
-                                            </Button>
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <!-- Settings body -->
-                                    <StackPanel Grid.Row="1" Margin="20,0,20,16">
-                                        <!-- Phone volume card -->
-                                        <Border CornerRadius="18" BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
-                                                Background="{DynamicResource ThemeTint}" Padding="16,12,16,10">
-                                            <StackPanel>
-                                                <Grid>
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                                                        <Viewbox Width="19" Height="19" VerticalAlignment="Center">
-                                                            <Canvas Width="24" Height="24">
-                                                                <Path Data="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m2.8-8.8a8 8 0 0 1 0 11.6"
-                                                                      Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
-                                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                            </Canvas>
-                                                        </Viewbox>
-                                                        <TextBlock Text="Phone volume" FontSize="14" FontWeight="SemiBold"
-                                                                   Margin="8,0,0,0" VerticalAlignment="Center"
-                                                                   Foreground="{DynamicResource ThemeInk}" />
-                                                    </StackPanel>
-                                                    <Border HorizontalAlignment="Right" VerticalAlignment="Center"
-                                                            CornerRadius="8" Padding="8,4"
-                                                            Background="{DynamicResource ThemePanel}"
-                                                            BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1">
-                                                        <TextBlock Text="{Binding AndroidVolumePct, StringFormat={}{0}%}"
-                                                                   FontSize="14" FontWeight="Bold"
-                                                                   Foreground="{DynamicResource ThemeAccent}" />
-                                                    </Border>
-                                                </Grid>
-                                                <Slider Style="{StaticResource DesignSlider}" Margin="0,8,0,4"
-                                                        IsSnapToTickEnabled="True" TickFrequency="1"
-                                                        Value="{Binding AndroidVolumePct, Mode=TwoWay}"
-                                                        AutomationProperties.Name="Phone volume" />
-                                                <Grid>
-                                                    <TextBlock Text="0%" FontSize="12" FontWeight="Medium" HorizontalAlignment="Left"
-                                                               Foreground="{DynamicResource ThemeMuted}" />
-                                                    <TextBlock Text="100%" FontSize="12" FontWeight="Medium" HorizontalAlignment="Right"
-                                                               Foreground="{DynamicResource ThemeMuted}" />
-                                                </Grid>
-                                            </StackPanel>
-                                        </Border>
-
-                                        <!-- Audio output -->
-                                        <StackPanel Margin="0,16,0,0">
-                                            <TextBlock Text="Audio output" Style="{StaticResource LabelText}" Margin="2,0,0,8" />
-                                            <Button x:Name="OutputButton" Style="{StaticResource FieldButton}"
-                                                    Click="OutputButton_Click"
-                                                    ToolTip="Audio output" AutomationProperties.Name="Audio output">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <Border Grid.Column="0" Width="28" Height="28" CornerRadius="8"
-                                                            Background="{DynamicResource ThemeTint}">
-                                                        <Viewbox Width="16" Height="16">
-                                                            <Canvas Width="24" Height="24">
-                                                                <Path Data="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m2.8-8.8a8 8 0 0 1 0 11.6"
-                                                                      Stroke="{DynamicResource ThemeAccent}" StrokeThickness="1.65"
-                                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                            </Canvas>
-                                                        </Viewbox>
-                                                    </Border>
-                                                    <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center"
-                                                               TextTrimming="CharacterEllipsis"
-                                                               Text="{Binding SelectedOutputItem.Name, FallbackValue='System default'}"
-                                                               Foreground="{DynamicResource ThemeInk}" FontSize="14" FontWeight="SemiBold" />
-                                                    <Viewbox Grid.Column="2" Width="16" Height="16">
-                                                        <Canvas Width="24" Height="24">
-                                                            <Path Data="m6 9 6 6 6-6" Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
-                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                        </Canvas>
-                                                    </Viewbox>
-                                                </Grid>
-                                            </Button>
-                                            <TextBlock Text="{Binding OutputHintText}" Style="{StaticResource MutedText}"
-                                                       Margin="2,8,0,0" />
-                                        </StackPanel>
-                                    </StackPanel>
-
-                                    <!-- Settings footer note -->
-                                    <Border Grid.Row="2" MinHeight="52" Padding="20,12"
-                                            Background="{DynamicResource ThemeSubtle}"
-                                            BorderBrush="{DynamicResource ThemeLine}" BorderThickness="0,1,0,0"
-                                            CornerRadius="0,0,23,23">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Ellipse Width="6" Height="6" Fill="{DynamicResource ThemeGood}" VerticalAlignment="Center" />
-                                            <TextBlock Text="Phone stays connected while you adjust settings."
-                                                       Style="{StaticResource MutedText}" Margin="8,0,0,0" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </Border>
-                                </Grid>
-                            </Border>
-                        </Grid>
+                    <!-- Settings footer note -->
+                    <Border Grid.Row="2" MinHeight="52" Padding="20,12"
+                            Background="{DynamicResource ThemeSubtle}"
+                            BorderBrush="{DynamicResource ThemeLine}" BorderThickness="0,1,0,0"
+                            CornerRadius="0,0,23,23">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource ThemeGood}" VerticalAlignment="Center" />
+                            <TextBlock Text="Phone stays connected while you adjust settings."
+                                       Style="{StaticResource MutedText}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
                     </Border>
-
-                    <!-- Notice line (only important messages) -->
-                    <TextBlock Margin="0,12,0,0" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="500"
-                               FontSize="14" FontWeight="Medium" TextWrapping="Wrap"
-                               Foreground="{DynamicResource ThemeAccent}"
-                               Text="{Binding CompactStatus}"
-                               Visibility="{Binding CompactStatus, Converter={StaticResource StringToVisibility}}" />
-                </StackPanel>
-            </Grid>
+                </Grid>
+            </Border>
 
             <!-- ======= POPUP OVERLAYS (positioned by code-behind) ======= -->
             <Border x:Name="PopupBackdrop" Panel.ZIndex="30" Background="Transparent" Visibility="Collapsed"

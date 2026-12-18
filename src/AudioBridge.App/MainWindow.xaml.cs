@@ -132,7 +132,7 @@ public partial class MainWindow : Window
     {
         CloseAllPopups();
 
-        var transform = anchor.TransformToVisual(RootGrid);
+        var transform = anchor.TransformToVisual(CardGrid);
         var origin = transform.Transform(new Point(0, 0));
         var anchorRect = new Rect(origin.X, origin.Y, anchor.ActualWidth, anchor.ActualHeight);
 
@@ -143,10 +143,10 @@ public partial class MainWindow : Window
         overlay.UpdateLayout();
 
         var left = rightAlign ? anchorRect.Right - overlay.ActualWidth : anchorRect.Left;
-        left = Math.Max(8, Math.Min(left, RootGrid.ActualWidth - overlay.ActualWidth - 8));
+        left = Math.Max(8, Math.Min(left, CardGrid.ActualWidth - overlay.ActualWidth - 8));
 
         var top = above ? anchorRect.Top - overlay.ActualHeight - 6 : anchorRect.Bottom + 6;
-        top = Math.Max(8, Math.Min(top, RootGrid.ActualHeight - overlay.ActualHeight - 8));
+        top = Math.Max(8, Math.Min(top, CardGrid.ActualHeight - overlay.ActualHeight - 8));
 
         overlay.Margin = new Thickness(left, top, 0, 0);
         _activePopup = overlay;
