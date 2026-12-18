@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -8,7 +9,7 @@ using System.Windows.Media.Animation;
 namespace AudioBridge.Nova;
 
 /// <summary>
-/// Nova window: one-screen console (status ring + deck) instead of the main app's
+/// Nova window: one-screen console (status card + deck) instead of the main app's
 /// morphing card. All controls are always visible; popups float for device/output/theme
 /// and the "more" settings sheet.
 /// </summary>
@@ -18,6 +19,7 @@ public partial class MainWindow : Window
     private readonly AudioBridge.Core.ILogger? _log;
     private readonly bool _reducedMotion;
     private Border? _activePopup;
+    private bool _pulsing;
 
     internal MainWindow(AppViewModel viewModel, AudioBridge.Core.ILogger? log = null)
     {
@@ -33,17 +35,40 @@ public partial class MainWindow : Window
         SizeChanged += (_, _) => ApplyRoundedClip();
         Loaded += (_, _) => ApplyRoundedClip();
 
-        // Slow orbit of the dashed "connecting" ring.
-        var spin = new RotateTransform();
-        RingSpin.RenderTransform = spin;
-        RingSpin.RenderTransformOrigin = new Point(0.5, 0.5);
-        if (!_reducedMotion)
+        // Pulse the amber border while the bridge is trying to connect.
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        Closed += (_, _) => _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        UpdateBorderPulse();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AppViewModel.StatusBrushKey))
+            UpdateBorderPulse();
+    }
+
+    /// <summary>Pulses the amber stroke overlay while connecting/backing off.</summary>
+    private void UpdateBorderPulse()
+    {
+        var shouldPulse = _viewModel.StatusBrushKey == "ThemeStatusWarning" && !_reducedMotion;
+        if (shouldPulse == _pulsing) return;
+        _pulsing = shouldPulse;
+
+        if (shouldPulse)
         {
-            var orbit = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(9))
+            var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
+            var fade = new DoubleAnimation(1, 0.2, TimeSpan.FromMilliseconds(750))
             {
+                AutoReverse = true,
                 RepeatBehavior = RepeatBehavior.Forever,
+                EasingFunction = ease,
             };
-            spin.BeginAnimation(RotateTransform.AngleProperty, orbit);
+            HeroPulse.BeginAnimation(OpacityProperty, fade);
+        }
+        else
+        {
+            HeroPulse.BeginAnimation(OpacityProperty, null);
+            HeroPulse.Opacity = 1;
         }
     }
 
