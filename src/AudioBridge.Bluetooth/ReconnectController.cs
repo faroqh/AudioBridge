@@ -108,6 +108,12 @@ public sealed class ReconnectController
         }
     }
 
+    /// <summary>Points the controller at a refreshed device ID (stale-ID resolution).</summary>
+    public void Retarget(string deviceId)
+    {
+        lock (_sync) TargetDeviceId = deviceId;
+    }
+
     /// <summary>User pressed Connect (or tray Reconnect) for a specific device.</summary>
     public void UserConnect(string deviceId)
     {

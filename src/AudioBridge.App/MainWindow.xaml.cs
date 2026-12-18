@@ -60,8 +60,11 @@ public partial class MainWindow : Window
     private void ActionsButton_Click(object sender, RoutedEventArgs e) =>
         TogglePopup(ActionsButton, ActionsOverlay, rightAlign: true);
 
-    private void ThemeButton_Click(object sender, RoutedEventArgs e) =>
-        TogglePopup(ThemeButton, ThemeOverlay, rightAlign: true);
+    private void ThemeButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Works from both the card's theme button and the one inside Settings.
+        if (sender is Button anchor) TogglePopup(anchor, ThemeOverlay, rightAlign: true);
+    }
 
     private void DeviceButton_RightClick(object sender, MouseButtonEventArgs e)
     {

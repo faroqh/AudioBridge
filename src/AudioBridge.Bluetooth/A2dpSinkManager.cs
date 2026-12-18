@@ -115,8 +115,16 @@ public sealed class A2dpSinkManager : IDisposable
             }
         }
 
-        await connection.StartAsync().AsTask().ConfigureAwait(false);
-        return true;
+        try
+        {
+            await connection.StartAsync().AsTask().ConfigureAwait(false);
+            return true;
+        }
+        catch
+        {
+            // Device may be stale/off/unpaired; the caller logs and backs off.
+            return false;
+        }
     }
 
     /// <summary>

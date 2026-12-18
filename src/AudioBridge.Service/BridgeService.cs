@@ -375,6 +375,16 @@ public sealed class BridgeService : IDisposable
                 return;
             }
 
+            // The stored device ID can go stale across Bluetooth stack restarts (the
+            // BTHENUM instance suffix changes). Re-resolve it against the current list.
+            var resolvedId = ResolveCurrentId(deviceId);
+            if (resolvedId is not null && resolvedId != deviceId)
+            {
+                _log.Info("Refreshed stale device ID before reconnecting.");
+                deviceId = resolvedId;
+                _controller.Retarget(deviceId);
+            }
+
             _controller.OnOpening();
             var name = _devices.FirstOrDefault(d => d.Id == deviceId)?.DisplayName ?? deviceId;
             _log.Info($"Connecting to {name} ...");
@@ -430,6 +440,40 @@ public sealed class BridgeService : IDisposable
         {
             lock (_sync) _attemptInProgress = false;
         }
+    }
+
+    /// <summary>
+    /// Resolves a stored device ID against the current device list: exact match first,
+    /// then the stable VID/PID prefix (everything before the dynamic BTHENUM instance
+    /// suffix), then the last connected device name. Null = not currently present.
+    /// </summary>
+    private string? ResolveCurrentId(string storedId)
+    {
+        var exact = _devices.FirstOrDefault(d => d.Id == storedId);
+        if (exact is not null) return exact.Id;
+
+        var pidIndex = storedId.IndexOf("PID&", StringComparison.Ordinal);
+        if (pidIndex >= 0)
+        {
+            var hash = storedId.IndexOf('#', pidIndex);
+            if (hash > 0)
+            {
+                var prefix = storedId[..(hash + 1)];
+                var match = _devices.FirstOrDefault(d =>
+                    d.Id.StartsWith(prefix, StringComparison.Ordinal));
+                if (match is not null) return match.Id;
+            }
+        }
+
+        var byName = _settings.Current.LastConnectedDeviceName;
+        if (!string.IsNullOrWhiteSpace(byName))
+        {
+            var named = _devices.FirstOrDefault(d =>
+                string.Equals(d.DisplayName, byName, StringComparison.OrdinalIgnoreCase));
+            if (named is not null) return named.Id;
+        }
+
+        return null;
     }
 
     private async Task AttachCaptureWithRetryAsync(IMMDevice? suppressDevice,

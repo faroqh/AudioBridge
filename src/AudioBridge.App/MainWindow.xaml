@@ -66,6 +66,18 @@
 
                     <!-- Bluetooth / Settings / Minimize -->
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="MainThemeButton" Style="{StaticResource IconControlButton}"
+                                Click="ThemeButton_Click" Margin="0,0,4,0"
+                                ToolTip="Appearance" AutomationProperties.Name="Theme">
+                            <Viewbox Width="20" Height="20">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="{Binding ThemeIconData}"
+                                          Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.65"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
+                        </Button>
+
                         <Button x:Name="BluetoothButton" Click="BluetoothButton_Click"
                                 ToolTip="{Binding BluetoothRadioToolTip}"
                                 AutomationProperties.Name="Bluetooth toggle">
